@@ -463,8 +463,15 @@ body.cloud-loading .app{visibility:hidden}
   box-sizing:border-box;
 }
 .cloud-auth.hidden{display:none}
-.cloud-auth .zh{display:none!important}
-.cloud-auth .en{display:inline!important}
+#lang-zh:checked~.cloud-auth .zh{display:inline!important}
+#lang-zh:checked~.cloud-auth .en{display:none!important}
+#lang-en:checked~.cloud-auth .zh{display:none!important}
+#lang-en:checked~.cloud-auth .en{display:inline!important}
+.auth-lang{display:flex;justify-content:flex-end;margin:-4px 0 18px}
+.auth-lang .lang{display:flex;background:#e9e6df;padding:4px;border-radius:999px}
+.auth-lang label{padding:8px 14px;border-radius:999px;font-weight:800;cursor:pointer}
+#lang-zh:checked~.cloud-auth .auth-lang .zhbtn,
+#lang-en:checked~.cloud-auth .auth-lang .enbtn{background:#fff;box-shadow:0 1px 5px #0001}
 .auth-card{
   width:min(430px,100%);background:#fff;border-radius:28px;padding:26px;
   box-shadow:0 18px 60px #2c271d18;box-sizing:border-box;
@@ -651,18 +658,20 @@ body.guest-mode #save-course,body.guest-mode #save-renew,body.guest-mode #save-e
 </div>
 <div class="cloud-auth" id="cloud-auth">
 <div class="auth-card" id="login-card">
+<div class="auth-lang"><div class="lang"><label class="zhbtn" for="lang-zh">中文</label><label class="enbtn" for="lang-en">EN</label></div></div>
 <h1><span class="zh">家庭才藝課</span><span class="en">Family Classes</span></h1>
 <p><span class="zh">第一次用 Email 驗證一次，之後這台手機會保留登入狀態。</span><span class="en">Verify your email once. This device will keep you signed in afterwards.</span></p>
 <input autocomplete="email" id="login-email" placeholder="Email" type="email"/>
 <button class="primary-btn" id="send-login-link" type="button"><span class="zh">寄登入連結</span><span class="en">Send sign-in link</span></button>
 <div class="auth-status" id="login-status"></div>
-<div class="auth-divider">OR</div>
-<p class="guest-note">Guest access · View only, no email required.</p>
+<div class="auth-divider"><span class="zh">或</span><span class="en">OR</span></div>
+<p class="guest-note"><span class="zh">訪客模式 · 僅供瀏覽，不需要 Email。</span><span class="en">Guest access · View only, no email required.</span></p>
 <input autocomplete="off" id="guest-code" placeholder="Guest Code" type="text"/>
-<button class="primary-btn" id="guest-enter" type="button">Enter as guest</button>
+<button class="primary-btn" id="guest-enter" type="button"><span class="zh">以訪客身分進入</span><span class="en">Enter as guest</span></button>
 <div class="auth-status" id="guest-status"></div>
 </div>
 <div class="auth-card" id="claim-card" style="display:none">
+<div class="auth-lang"><div class="lang"><label class="zhbtn" for="lang-zh">中文</label><label class="enbtn" for="lang-en">EN</label></div></div>
 <h1><span class="zh">啟用家庭資料</span><span class="en">Activate family data</span></h1>
 <p><span class="zh">這只會做一次。輸入家庭啟用碼，把目前帳號設為家庭管理者。</span><span class="en">One-time setup: enter the family activation code to make this account the family owner.</span></p>
 <input autocomplete="off" id="setup-code" placeholder="FAMILY-XXXXXX" type="text"/>
@@ -1062,6 +1071,7 @@ body.guest-mode #save-course,body.guest-mode #save-renew,body.guest-mode #save-e
 
   function applyControlLanguage(){
     const en=isEnglish();
+    if($('guest-code')) $('guest-code').placeholder=en?'Guest Code':'訪客代碼';
     const setOpts=(id,map)=>{
       const el=$(id); if(!el) return;
       [...el.options].forEach(o=>{ if(map[o.value]) o.textContent=en?map[o.value][1]:map[o.value][0]; });
@@ -1104,11 +1114,11 @@ body.guest-mode #save-course,body.guest-mode #save-renew,body.guest-mode #save-e
 
   async function enterGuest(code,remember=true){
     const clean=(code||'').trim();
-    if(!clean){ $('guest-status').textContent='Enter the Guest Code'; return false; }
-    $('guest-status').textContent='Checking code…';
+    if(!clean){ $('guest-status').textContent=isEnglish()?'Enter the Guest Code':'請輸入訪客代碼'; return false; }
+    $('guest-status').textContent=isEnglish()?'Checking code…':'驗證代碼中…';
     const {data,error}=await sb.rpc('get_guest_family_data',{guest_code:clean});
-    if(error){ $('guest-status').textContent='Guest access is unavailable right now.'; console.error(error); return false; }
-    if(!data){ $('guest-status').textContent='Invalid Guest Code'; return false; }
+    if(error){ $('guest-status').textContent=isEnglish()?'Guest access is unavailable right now.':'目前無法使用訪客模式。'; console.error(error); return false; }
+    if(!data){ $('guest-status').textContent=isEnglish()?'Invalid Guest Code':'訪客代碼錯誤'; return false; }
     state.guest=true;
     state.role='viewer';
     state.membership=null;
@@ -1153,12 +1163,12 @@ body.guest-mode #save-course,body.guest-mode #save-renew,body.guest-mode #save-e
 
   $('send-login-link').addEventListener('click',async()=>{
     const email=$('login-email').value.trim();
-    if(!email){ $('login-status').textContent='Enter your email'; return; }
+    if(!email){ $('login-status').textContent=isEnglish()?'Enter your email':'請輸入 Email'; return; }
     if(location.protocol==='file:'){ $('login-status').textContent='Sign-in requires the live website URL. Local preview is for layout only.'; return; }
-    $('login-status').textContent='Sending…';
+    $('login-status').textContent=isEnglish()?'Sending…':'寄送中…';
     const redirectTo=location.origin+location.pathname;
     const {error}=await sb.auth.signInWithOtp({email,options:{emailRedirectTo:redirectTo,shouldCreateUser:true}});
-    $('login-status').textContent=error?error.message:'Sign-in link sent. Check your email.';
+    $('login-status').textContent=error?error.message:(isEnglish()?'Sign-in link sent. Check your email.':'登入連結已寄出，請到信箱點開。');
   });
 
   $('guest-enter').addEventListener('click',async()=>{
@@ -1167,8 +1177,8 @@ body.guest-mode #save-course,body.guest-mode #save-renew,body.guest-mode #save-e
 
   $('claim-family').addEventListener('click',async()=>{
     const code=$('setup-code').value.trim();
-    if(!code){ $('claim-status').textContent='Enter the family activation code'; return; }
-    $('claim-status').textContent='Activating…';
+    if(!code){ $('claim-status').textContent=isEnglish()?'Enter the family activation code':'請輸入家庭啟用碼'; return; }
+    $('claim-status').textContent=isEnglish()?'Activating…':'啟用中…';
     const {error}=await sb.rpc('claim_initial_owner',{setup_code:code});
     if(error){ $('claim-status').textContent=error.message; return; }
     await resolveMembership();
