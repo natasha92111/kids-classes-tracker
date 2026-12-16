@@ -106,7 +106,9 @@ input{position:absolute;opacity:0;pointer-events:none}
 .person-badge{display:inline-block;padding:3px 8px;border-radius:999px;font-size:10px;font-weight:800;margin-right:6px}
 .person-badge.child1{background:#eaf2ff;color:#2869cf}
 .person-badge.child2{background:#fff0f4;color:#c75c79}
-.renew-note{background:#fff8df;border:1px solid #f0df9b;border-radius:14px;padding:12px 13px;margin:10px 0 14px;font-size:12px;line-height:1.5;color:#666}
+.renew-note{background:#fff8df;border:1px solid #f0df9b;border-radius:14px;padding:12px 13px;margin:10px 0 14px;font-size:12px;line-height:1.55;color:#666}
+.renew-note b{color:#3f392a}
+.renew-note .renew-item{margin-top:4px}
 
 /* V8 fixes */
 .month-strip{direction:rtl;scroll-snap-type:x proximity}
@@ -547,6 +549,7 @@ body.guest-mode #save-course,body.guest-mode #save-renew,body.guest-mode #save-e
 <span class="zh">Packages 同時記錄課程方案與付款歷史，資料由家庭雲端同步。</span>
 <span class="en">Packages combines course plans and payment history, synced through your family cloud.</span>
 </div>
+<div id="renewal-alerts"></div>
 <div class="package-sheet child1-sheet" id="package-child1"></div>
 <div class="package-sheet child2-sheet" id="package-child2"></div>
 </div>
@@ -952,11 +955,51 @@ body.guest-mode #save-course,body.guest-mode #save-renew,body.guest-mode #save-e
       return `<div class="row"><div><b>${p.package_no===0?packageTypeText(p):`Package ${p.package_no}`}</b><div class="muted">${packagePeriod(p)} · ${packageTypeText(p)}${moneyText}${payer}</div></div><div class="amt">${shortMoney(total)}</div></div>`;
     }).join(''):`<div class="cloud-empty"><span class="zh">Package 待補</span><span class="en">Package details TBD</span></div>`;
     return `<div class="card"><h3>${emojiMap[c.name_zh]||'🎯'} <span class="zh">${prefix}${c.name_zh}</span><span class="en">${c.source==='kindergarten'?'(Kindergarten) ':''}${c.name_en||c.name_zh}</span></h3>
-      <div class="per-lesson">${avg?money(avg):'—'} <small>/ <span class="zh">堂</span><span class="en">lesson</span></small></div>
+      <div class="per-lesson"><small><span class="zh">平均</span><span class="en">Average</span></small> ${avg?money(avg):'—'} <small>/ <span class="zh">堂</span><span class="en">lesson</span></small></div>
       <div class="muted">${scheduleSummary(c)}</div>${rows}</div>`;
   }
 
-  function renderPackages(){
+  function renewalAlerts(){
+    const today=new Date(); today.setHours(12,0,0,0);
+    const alerts=[];
+    for(const c of state.courses.filter(c=>c.active!==false)){
+      const ps=packagesFor(c.id).filter(p=>p.package_no>0);
+      if(!ps.length) continue;
+      const latest=ps.slice().sort((a,b)=>{
+        const ad=a.start_date||'', bd=b.start_date||'';
+        return ad.localeCompare(bd) || Number(a.package_no)-Number(b.package_no);
+      })[ps.length-1];
+      const end=parseDate(latest.end_date);
+      if(!end) continue;
+      const days=Math.ceil((end-today)/86400000);
+      if(days<0 || days>30) continue;
+      const child=childById(c.child_id);
+      if(!child) continue;
+      alerts.push({course:c,child,latest,end,days});
+    }
+    return alerts.sort((a,b)=>a.end-b.end);
+  }
+
+  function renderRenewalAlerts(){
+    const el=$('renewal-alerts'); if(!el) return;
+    const alerts=renewalAlerts();
+    if(!alerts.length){ el.innerHTML=''; return; }
+    const rows=alerts.map(a=>{
+      const d=`${a.end.getMonth()+1}/${a.end.getDate()}`;
+      const zhName=`${a.child.name_zh||a.child.name_en}・${a.course.name_zh}`;
+      const enName=`${a.child.name_en||a.child.name_zh} · ${a.course.name_en||a.course.name_zh}`;
+      const zhMsg=a.latest.package_type==='lessons'
+        ? `${zhName}：本期最後一堂 ${d}，提醒續約`
+        : `${zhName}：目前方案到 ${d}，提醒續約`;
+      const enMsg=a.latest.package_type==='lessons'
+        ? `${enName}: last lesson is ${d}; renewal reminder`
+        : `${enName}: current package ends ${d}; renewal reminder`;
+      return `<div class="renew-item"><span class="zh">${zhMsg}</span><span class="en">${enMsg}</span></div>`;
+    }).join('');
+    el.innerHTML=`<div class="renew-note"><b>🚨 <span class="zh">續約提醒</span><span class="en">Renewal reminder</span></b>${rows}</div>`;
+  }
+
+    function renderPackages(){
     const c1=state.children[0], c2=state.children[1];
     if(c1){
       $('pkg-child1-label').innerHTML=`👦 ${childDisplay(c1)}`;
@@ -1039,7 +1082,7 @@ body.guest-mode #save-course,body.guest-mode #save-renew,body.guest-mode #save-e
 
   function renderAll(){
     applyControlLanguage();
-    renderMonths(); renderPackages(); renderStats(); renderManage();
+    renderMonths(); renderPackages(); renderRenewalAlerts(); renderStats(); renderManage();
     applyControlLanguage();
   }
 
