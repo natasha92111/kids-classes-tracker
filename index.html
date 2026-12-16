@@ -932,7 +932,9 @@ body.cloud-loading .app{visibility:hidden}
       const materials=Number(p.materials||0);
       const total=tuition+materials;
       const payer=p.payer?` · <span class="zh">付款：${payerZh(p.payer)}</span><span class="en">Paid by ${payerEn(p.payer)}</span>`:'';
-      const moneyText=` · <span class="zh">學費 ${shortMoney(tuition)} · 教材費 ${shortMoney(materials)} · 總計 ${shortMoney(total)}</span><span class="en">Tuition ${shortMoney(tuition)} · Materials ${shortMoney(materials)} · Total ${shortMoney(total)}</span>`;
+      const moneyText = materials > 0
+        ? ` · <span class="zh">學費 ${shortMoney(tuition)} · 教材費 ${shortMoney(materials)}</span><span class="en">Tuition ${shortMoney(tuition)} · Materials ${shortMoney(materials)}</span>`
+        : ` · <span class="zh">學費 ${shortMoney(tuition)}</span><span class="en">Tuition ${shortMoney(tuition)}</span>`;
       return `<div class="row"><div><b>${p.package_no===0?packageTypeText(p):`Package ${p.package_no}`}</b><div class="muted">${packagePeriod(p)} · ${packageTypeText(p)}${moneyText}${payer}</div></div><div class="amt">${shortMoney(total)}</div></div>`;
     }).join(''):`<div class="cloud-empty"><span class="zh">Package 待補</span><span class="en">Package details TBD</span></div>`;
     return `<div class="card"><h3>${emojiMap[c.name_zh]||'🎯'} <span class="zh">${prefix}${c.name_zh}</span><span class="en">${c.source==='kindergarten'?'(Kindergarten) ':''}${c.name_en||c.name_zh}</span></h3>
