@@ -478,6 +478,13 @@ body.cloud-loading .app{visibility:hidden}
 }
 .auth-card button{margin-top:12px}
 .auth-status{font-size:13px;color:#77746d;margin-top:12px;line-height:1.5}
+.auth-divider{display:flex;align-items:center;gap:10px;margin:20px 0 14px;color:#aaa59d;font-size:12px;font-weight:700}
+.auth-divider::before,.auth-divider::after{content:"";height:1px;background:#e6e1d8;flex:1}
+.guest-note{font-size:12px;color:#77746d;margin:0 0 10px!important}
+.guest-readonly{display:none;background:#fff7df;border:1px solid #ead89b;border-radius:14px;padding:10px 12px;margin:10px 0 14px;color:#6e623e;font-size:12px;font-weight:700}
+body.guest-mode .guest-readonly{display:block}
+body.guest-mode #save-course,body.guest-mode #save-renew,body.guest-mode #save-exception{opacity:.45;cursor:not-allowed}
+.primary-btn:disabled{opacity:.45;cursor:not-allowed}
 .cloud-userbar{
   display:flex;justify-content:space-between;gap:12px;align-items:center;
   background:#fff;border-radius:16px;padding:12px 14px;margin:8px 0 16px;
@@ -564,6 +571,7 @@ body.cloud-loading .app{visibility:hidden}
 <div><b id="cloud-user-name">Family</b><small id="cloud-user-email"></small></div>
 <button id="cloud-signout" type="button"><span class="zh">登出</span><span class="en">Sign out</span></button>
 </div>
+<div class="guest-readonly">👁 Guest mode · Read only. Changes cannot be saved.</div>
 <div class="family-card" id="family-owner-tools" style="display:none">
 <h3><span class="zh">家庭成員</span><span class="en">Family members</span></h3>
 <p class="muted" style="margin:0 0 10px"><span class="zh">輸入先生使用的 Email。之後把同一個網站網址傳給他，他用這個 Email 驗證一次即可加入。</span><span class="en">Authorize your partner's email, then share the same site URL. He verifies that email once to join the family.</span></p>
@@ -645,6 +653,11 @@ body.cloud-loading .app{visibility:hidden}
 <input autocomplete="email" id="login-email" placeholder="Email" type="email"/>
 <button class="primary-btn" id="send-login-link" type="button"><span class="zh">寄登入連結</span><span class="en">Send sign-in link</span></button>
 <div class="auth-status" id="login-status"></div>
+<div class="auth-divider">OR</div>
+<p class="guest-note">Guest access · View only, no email required.</p>
+<input autocomplete="off" id="guest-code" placeholder="Guest Code" type="text"/>
+<button class="primary-btn" id="guest-enter" type="button">Enter as guest</button>
+<div class="auth-status" id="guest-status"></div>
 </div>
 <div class="auth-card" id="claim-card" style="display:none">
 <h1><span class="zh">啟用家庭資料</span><span class="en">Activate family data</span></h1>
@@ -670,6 +683,7 @@ body.cloud-loading .app{visibility:hidden}
     membership: null,
     householdId: null,
     role: null,
+    guest: false,
     children: [],
     courses: [],
     schedules: [],
@@ -968,9 +982,11 @@ body.cloud-loading .app{visibility:hidden}
   }
 
   function renderManage(){
-    $('cloud-user-email').textContent=state.session?.user?.email||'';
-    $('cloud-user-name').textContent=state.role==='owner'?'Family owner':'Family member';
-    $('family-owner-tools').style.display=state.role==='owner'?'block':'none';
+    $('cloud-user-email').textContent=state.guest?'Read only':(state.session?.user?.email||'');
+    $('cloud-user-name').textContent=state.guest?'Guest viewer':(state.role==='owner'?'Family owner':'Family member');
+    $('family-owner-tools').style.display=state.role==='owner'&&!state.guest?'block':'none';
+    $('cloud-signout').innerHTML=state.guest?'<span class="zh">離開訪客模式</span><span class="en">Exit guest</span>':'<span class="zh">登出</span><span class="en">Sign out</span>';
+    ['save-course','save-renew','save-exception'].forEach(id=>{ const b=$(id); if(b) b.disabled=state.guest; });
     const childOptions=state.children.map(c=>`<option value="${c.id}">${childDisplay(c)}</option>`).join('');
     $('course-child').innerHTML=childOptions;
     const courseOptions=state.courses.filter(c=>c.active!==false).map(c=>`<option value="${c.id}">${courseLabel(c)}</option>`).join('');
@@ -1043,10 +1059,35 @@ body.cloud-loading .app{visibility:hidden}
     renderAll();
   }
 
-  async function resolveMembership(){    await sb.rpc('accept_household_invites');
+  async function enterGuest(code,remember=true){
+    const clean=(code||'').trim();
+    if(!clean){ $('guest-status').textContent='Enter the Guest Code'; return false; }
+    $('guest-status').textContent='Checking code…';
+    const {data,error}=await sb.rpc('get_guest_family_data',{guest_code:clean});
+    if(error){ $('guest-status').textContent='Guest access is unavailable right now.'; console.error(error); return false; }
+    if(!data){ $('guest-status').textContent='Invalid Guest Code'; return false; }
+    state.guest=true;
+    state.role='viewer';
+    state.membership=null;
+    state.householdId=null;
+    state.children=data.children||[];
+    state.courses=data.courses||[];
+    state.schedules=data.schedules||[];
+    state.packages=data.packages||[];
+    state.events=data.events||[];
+    state.invites=[];
+    if(remember) sessionStorage.setItem('kidsGuestCode',clean);
+    document.body.classList.add('guest-mode');
+    hideAuth();
+    renderAll();
+    return true;
+  }
+
+    async function resolveMembership(){    await sb.rpc('accept_household_invites');
     let r=await sb.from('household_members').select('household_id,role,display_name').eq('user_id',state.session.user.id).limit(1);
     if(r.error) throw r.error;
     if(!r.data?.length){ showAuth('claim'); return false; }
+    state.guest=false; document.body.classList.remove('guest-mode'); sessionStorage.removeItem('kidsGuestCode');
     state.membership=r.data[0]; state.householdId=r.data[0].household_id; state.role=r.data[0].role;
     hideAuth(); await loadData(); return true;
   }
@@ -1054,8 +1095,17 @@ body.cloud-loading .app{visibility:hidden}
   async function bootstrap(){
     const {data:{session}}=await sb.auth.getSession();
     state.session=session;
-    if(!session){ showAuth('login'); return; }
-    try{ await resolveMembership(); }catch(e){ console.error(e); showAuth('claim'); $('claim-status').textContent=e.message||String(e); }
+    if(session){
+      try{ await resolveMembership(); }catch(e){ console.error(e); showAuth('claim'); $('claim-status').textContent=e.message||String(e); }
+      return;
+    }
+    const savedGuest=sessionStorage.getItem('kidsGuestCode');
+    if(savedGuest){
+      const ok=await enterGuest(savedGuest,false);
+      if(ok) return;
+      sessionStorage.removeItem('kidsGuestCode');
+    }
+    showAuth('login');
   }
 
   $('send-login-link').addEventListener('click',async()=>{
@@ -1068,6 +1118,10 @@ body.cloud-loading .app{visibility:hidden}
     $('login-status').textContent=error?error.message:'Sign-in link sent. Check your email.';
   });
 
+  $('guest-enter').addEventListener('click',async()=>{
+    await enterGuest($('guest-code').value,true);
+  });
+
   $('claim-family').addEventListener('click',async()=>{
     const code=$('setup-code').value.trim();
     if(!code){ $('claim-status').textContent='Enter the family activation code'; return; }
@@ -1077,9 +1131,20 @@ body.cloud-loading .app{visibility:hidden}
     await resolveMembership();
   });
 
-  $('cloud-signout').addEventListener('click',async()=>{ await sb.auth.signOut(); location.reload(); });
+  $('cloud-signout').addEventListener('click',async()=>{
+    if(state.guest){
+      sessionStorage.removeItem('kidsGuestCode');
+      state.guest=false;
+      document.body.classList.remove('guest-mode');
+      location.reload();
+      return;
+    }
+    await sb.auth.signOut();
+    location.reload();
+  });
 
   $('family-add-email').addEventListener('click',async()=>{
+    if(state.guest){toast('Guest mode is read-only');return;}
     const email=$('family-email').value.trim().toLowerCase();
     if(!email){toast('請輸入 Email');return;}
     const {error}=await sb.from('household_invites').insert({household_id:state.householdId,email,role:'editor',invited_by:state.session.user.id});
@@ -1088,6 +1153,7 @@ body.cloud-loading .app{visibility:hidden}
   });
 
   $('save-course').addEventListener('click',async()=>{
+    if(state.guest){toast('Guest mode is read-only');return;}
     const raw=$('course-name').value.trim(); if(!raw){toast('請輸入課程名稱');return;}
     const parts=raw.split('/').map(x=>x.trim()).filter(Boolean);
     const frequency=$('course-frequency').value, first=$('course-anchor').value||null;
@@ -1108,6 +1174,7 @@ body.cloud-loading .app{visibility:hidden}
   });
 
   $('save-renew').addEventListener('click',async()=>{
+    if(state.guest){toast('Guest mode is read-only');return;}
     const cid=$('renew-course').value, start=$('renew-start').value||null;
     if(!cid){toast('請選課程');return;}
     if(!start){toast('請填開始日期');return;}
@@ -1152,6 +1219,7 @@ body.cloud-loading .app{visibility:hidden}
   });
 
   $('save-exception').addEventListener('click',async()=>{
+    if(state.guest){toast('Guest mode is read-only');return;}
     const cid=$('exception-course').value,date=$('exception-date').value;
     if(!cid||!date){toast('請選課程與日期');return;}
     const {error}=await sb.from('session_events').upsert({
