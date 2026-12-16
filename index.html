@@ -976,7 +976,7 @@ body.guest-mode #save-course,body.guest-mode #save-renew,body.guest-mode #save-e
         const materialsText = materials>0
           ? ` · <span class="zh">教材費 ${shortMoney(materials)}</span><span class="en">Materials ${shortMoney(materials)}</span>`
           : '';
-        return `<div class="row"><div><b>${p.package_no===0?packageTypeText(p):`Package ${p.package_no}`}</b><div class="muted">${packagePeriod(p)} · <span class="zh">月費 ${shortMoney(monthly)}</span><span class="en">Monthly ${shortMoney(monthly)}</span>${materialsText}${payer}</div></div><div class="amt">${shortMoney(monthly)}<span class="zh">/月</span><span class="en">/mo</span></div></div>`;
+        return `<div class="row"><div><b>${p.package_no===0?packageTypeText(p):`Package ${p.package_no}`}</b><div class="muted">${packagePeriod(p)} · <span class="zh">月費 ${shortMoney(monthly)}</span><span class="en">Monthly ${shortMoney(monthly)}</span>${materialsText}${payer}</div></div><div class="amt">${shortMoney(monthly)}<span class="zh">/月</span><span class="en">/mon</span></div></div>`;
       }
 
       const moneyText = materials > 0
