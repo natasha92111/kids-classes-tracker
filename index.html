@@ -94,8 +94,9 @@ input{position:absolute;opacity:0;pointer-events:none}
 .page-stats .barrow-v6{display:grid;grid-template-columns:46px 1fr 76px;gap:10px;align-items:center;margin:18px 0}
 .page-stats .barrow-v6>span:first-child{font-weight:800;font-size:16px}
 .page-stats .stacktrack{height:11px;background:#ebe8e2;border-radius:99px;overflow:hidden;display:flex}
-.page-stats .seg-child1{height:100%;background:#3B82F6}
-.page-stats .seg-child2{height:100%;background:#F08AA5}
+.page-stats .seg-child1{height:100%;background:#3B82F6;position:relative;display:flex;align-items:center;overflow:hidden}
+.page-stats .seg-child2{height:100%;background:#F08AA5;position:relative;display:flex;align-items:center;overflow:hidden}
+.page-stats .seg-label{color:#fff;font-size:9px;font-weight:800;line-height:1;padding-left:6px;white-space:nowrap;text-shadow:0 1px 1px #0002}
 .page-stats .bar-total{font-size:17px;font-weight:900;text-align:right}
 .page-stats .stats-note{color:#85817a;font-size:13px;margin-top:18px;line-height:1.5}
 @media(max-width:620px){
@@ -1050,7 +1051,10 @@ body.guest-mode #save-course,body.guest-mode #save-renew,body.guest-mode #save-e
     const max=Math.max(...totals,1);
     $('stats-content').innerHTML=costs.map((x,m)=>({x,m})).reverse().map(({x,m})=>{
       const a=c1?(x[c1.id]||0):0,b=c2?(x[c2.id]||0):0,total=a+b;
-      return `<div class="barrow-v6"><span>${monthNames[m]}</span><div class="stacktrack"><div class="seg-child1" style="width:${(a/max*100).toFixed(2)}%"></div><div class="seg-child2" style="width:${(b/max*100).toFixed(2)}%"></div></div><div class="bar-total">${shortMoney(total)}</div></div>`;
+      const aw=max?(a/max*100):0, bw=max?(b/max*100):0;
+      const aLabel=(a>0 && aw>=12)?`<span class="seg-label">${Math.round(a).toLocaleString('en-US')}</span>`:'';
+      const bLabel=(b>0 && bw>=12)?`<span class="seg-label">${Math.round(b).toLocaleString('en-US')}</span>`:'';
+      return `<div class="barrow-v6"><span>${monthNames[m]}</span><div class="stacktrack"><div class="seg-child1" style="width:${aw.toFixed(2)}%">${aLabel}</div><div class="seg-child2" style="width:${bw.toFixed(2)}%">${bLabel}</div></div><div class="bar-total">${shortMoney(total)}</div></div>`;
     }).join('');
   }
 
