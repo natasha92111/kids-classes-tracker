@@ -53,6 +53,13 @@ input{position:absolute;opacity:0;pointer-events:none}
 .page-package .row,.page-pay .row{display:flex;justify-content:space-between;gap:15px;padding:10px 0;border-top:1px solid #e8e3da}
 .page-package .row:first-of-type,.page-pay .row:first-of-type{border-top:0}
 .page-package .amt,.page-pay .amt{font-size:19px;font-weight:900}
+.pkg-breakdown{margin-top:8px;border-top:1px solid #e8e3da;padding-top:8px}
+.pkg-money-line{display:flex;justify-content:space-between;gap:16px;align-items:center;padding:3px 0;font-size:13px;color:#77746d}
+.pkg-money-line b{color:#232321;font-size:14px}
+.pkg-money-line.total{margin-top:4px;padding-top:8px;border-top:1px dashed #ddd6cc;color:#232321;font-weight:800}
+.pkg-money-line.total b{font-size:17px}
+.pkg-package-meta{color:#77746d;font-size:13px;line-height:1.45;margin-top:2px}
+.pkg-paid{color:#77746d;font-size:12px;margin-top:7px}
 .page-package .muted,.page-pay .muted,.page-stats .muted{color:#77746d;font-size:13px}
 .page-package .tag{display:inline-block;background:#f0ede7;border-radius:999px;padding:4px 8px;font-size:11px;margin:5px 4px 0 0}
 .page-package .per-lesson{font-size:30px;font-weight:900;line-height:1.05;margin:8px 0 10px}
@@ -928,10 +935,22 @@ body.cloud-loading .app{visibility:hidden}
   function packageCard(c){
     const ps=packagesFor(c.id), avg=averagePerLesson(c), prefix=c.source==='kindergarten'?'（幼兒園）':'';
     const rows=ps.length?ps.map(p=>{
-      const total=Number(p.tuition||0)+Number(p.materials||0);
-      const materials=Number(p.materials||0)>0?` · <span class="zh">含教材 ${shortMoney(p.materials)}</span><span class="en">materials ${shortMoney(p.materials)}</span>`:'';
-      const payer=p.payer?` · <span class="zh">付款：${payerZh(p.payer)}</span><span class="en">Paid by ${payerEn(p.payer)}</span>`:'';
-      return `<div class="row"><div><b>${p.package_no===0?packageTypeText(p):`Package ${p.package_no}`}</b><div class="muted">${packagePeriod(p)} · ${packageTypeText(p)}${materials}${payer}</div></div><div class="amt">${shortMoney(total)}</div></div>`;
+      const tuition=Number(p.tuition||0);
+      const materials=Number(p.materials||0);
+      const total=tuition+materials;
+      const payer=p.payer
+        ? `<div class="pkg-paid"><span class="zh">付款：${payerZh(p.payer)}</span><span class="en">Paid by ${payerEn(p.payer)}</span></div>`
+        : '';
+      return `<div class="row"><div style="width:100%">
+        <b>${p.package_no===0?packageTypeText(p):`Package ${p.package_no}`}</b>
+        <div class="pkg-package-meta">${packagePeriod(p)} · ${packageTypeText(p)}</div>
+        <div class="pkg-breakdown">
+          <div class="pkg-money-line"><span><span class="zh">學費</span><span class="en">Tuition</span></span><b>${shortMoney(tuition)}</b></div>
+          <div class="pkg-money-line"><span><span class="zh">教材費</span><span class="en">Materials</span></span><b>${shortMoney(materials)}</b></div>
+          <div class="pkg-money-line total"><span><span class="zh">總計</span><span class="en">Total</span></span><b>${shortMoney(total)}</b></div>
+        </div>
+        ${payer}
+      </div></div>`;
     }).join(''):`<div class="cloud-empty"><span class="zh">Package 待補</span><span class="en">Package details TBD</span></div>`;
     return `<div class="card"><h3>${emojiMap[c.name_zh]||'🎯'} <span class="zh">${prefix}${c.name_zh}</span><span class="en">${c.source==='kindergarten'?'(Kindergarten) ':''}${c.name_en||c.name_zh}</span></h3>
       <div class="per-lesson">${avg?money(avg):'—'} <small>/ <span class="zh">堂</span><span class="en">lesson</span></small></div>
