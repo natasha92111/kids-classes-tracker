@@ -581,7 +581,7 @@ body.guest-mode #save-course,body.guest-mode #save-renew,body.guest-mode #save-e
 <div><b id="cloud-user-name">Family</b><small id="cloud-user-email"></small></div>
 <button id="cloud-signout" type="button"><span class="zh">登出</span><span class="en">Sign out</span></button>
 </div>
-<div class="guest-readonly">👁 Guest mode · Read only. Changes cannot be saved.</div>
+<div class="guest-readonly">👁 <span class="zh">訪客模式 · 唯讀。所有變更都不會儲存。</span><span class="en">Guest mode · Read only. Changes cannot be saved.</span></div>
 <div class="family-card" id="family-owner-tools" style="display:none">
 <h3><span class="zh">家庭成員</span><span class="en">Family members</span></h3>
 <p class="muted" style="margin:0 0 10px"><span class="zh">輸入先生使用的 Email。之後把同一個網站網址傳給他，他用這個 Email 驗證一次即可加入。</span><span class="en">Authorize your partner's email, then share the same site URL. He verifies that email once to join the family.</span></p>
@@ -1048,15 +1048,15 @@ body.guest-mode #save-course,body.guest-mode #save-renew,body.guest-mode #save-e
     $('legend-child2').textContent=c2?childDisplay(c2):'Child 2';
     const totals=costs.map(x=>(c1?(x[c1.id]||0):0)+(c2?(x[c2.id]||0):0));
     const max=Math.max(...totals,1);
-    $('stats-content').innerHTML=costs.map((x,m)=>{
+    $('stats-content').innerHTML=costs.map((x,m)=>({x,m})).reverse().map(({x,m})=>{
       const a=c1?(x[c1.id]||0):0,b=c2?(x[c2.id]||0):0,total=a+b;
       return `<div class="barrow-v6"><span>${monthNames[m]}</span><div class="stacktrack"><div class="seg-child1" style="width:${(a/max*100).toFixed(2)}%"></div><div class="seg-child2" style="width:${(b/max*100).toFixed(2)}%"></div></div><div class="bar-total">${shortMoney(total)}</div></div>`;
     }).join('');
   }
 
   function renderManage(){
-    $('cloud-user-email').textContent=state.guest?'Read only':(state.session?.user?.email||'');
-    $('cloud-user-name').textContent=state.guest?'Guest viewer':(state.role==='owner'?'Family owner':'Family member');
+    $('cloud-user-email').textContent=state.guest?(isEnglish()?'Read only':'唯讀模式'):(state.session?.user?.email||'');
+    $('cloud-user-name').textContent=state.guest?(isEnglish()?'Guest viewer':'訪客瀏覽'):(state.role==='owner'?'Family owner':'Family member');
     $('family-owner-tools').style.display=state.role==='owner'&&!state.guest?'block':'none';
     $('cloud-signout').innerHTML=state.guest?'<span class="zh">離開訪客模式</span><span class="en">Exit guest</span>':'<span class="zh">登出</span><span class="en">Sign out</span>';
     ['save-course','save-renew','save-exception'].forEach(id=>{ const b=$(id); if(b) b.disabled=state.guest; });
