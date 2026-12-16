@@ -1,0 +1,1131 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1,viewport-fit=cover" name="viewport"/><title>Kids Classes Tracker</title><style>
+*{box-sizing:border-box} body{margin:0;background:#F6F4EF;color:#232321;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans TC",sans-serif}
+input{position:absolute;opacity:0;pointer-events:none}
+.app{max-width:980px;margin:auto;padding:24px 18px 100px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:16px} h1{font-size:30px;margin:0}
+.lang{background:#E9E6DF;padding:4px;border-radius:999px;display:flex} .lang label{padding:9px 16px;border-radius:999px;font-weight:700;cursor:pointer}
+#lang-zh:checked~.app .lang .zhbtn,#lang-en:checked~.app .lang .enbtn{background:white;box-shadow:0 1px 5px #0001}
+.en{display:none} #lang-en:checked~.app .zh{display:none!important} #lang-en:checked~.app .en{display:inline}
+.year{font-size:36px;font-weight:800;text-align:center;margin:34px 0 16px}
+.month-strip{display:flex;overflow-x:auto;gap:6px;padding:5px 2px 14px;scrollbar-width:none} .month-strip::-webkit-scrollbar{display:none}
+.month-strip label{min-width:55px;text-align:center;padding:10px 7px;border-radius:12px;font-weight:700;color:#777;cursor:pointer}
+.month-panel{display:none} 
+#m1:checked~.app .m1{display:block} #m1:checked~.app .month-strip label[for=m1]{background:#232321;color:white}
+#m2:checked~.app .m2{display:block} #m2:checked~.app .month-strip label[for=m2]{background:#232321;color:white}
+#m3:checked~.app .m3{display:block} #m3:checked~.app .month-strip label[for=m3]{background:#232321;color:white}
+#m4:checked~.app .m4{display:block} #m4:checked~.app .month-strip label[for=m4]{background:#232321;color:white}
+#m5:checked~.app .m5{display:block} #m5:checked~.app .month-strip label[for=m5]{background:#232321;color:white}
+#m6:checked~.app .m6{display:block} #m6:checked~.app .month-strip label[for=m6]{background:#232321;color:white}
+#m7:checked~.app .m7{display:block} #m7:checked~.app .month-strip label[for=m7]{background:#232321;color:white}
+#m8:checked~.app .m8{display:block} #m8:checked~.app .month-strip label[for=m8]{background:#232321;color:white}
+#m9:checked~.app .m9{display:block} #m9:checked~.app .month-strip label[for=m9]{background:#232321;color:white}
+#m10:checked~.app .m10{display:block} #m10:checked~.app .month-strip label[for=m10]{background:#232321;color:white}
+#m11:checked~.app .m11{display:block} #m11:checked~.app .month-strip label[for=m11]{background:#232321;color:white}
+#m12:checked~.app .m12{display:block} #m12:checked~.app .month-strip label[for=m12]{background:#232321;color:white}
+.month-title{font-size:25px;font-weight:800;margin:12px 0}
+.summary{display:grid;grid-template-columns:1.6fr 1fr 1fr;gap:10px;margin-bottom:18px}
+.summary>div{background:white;border-radius:18px;padding:16px} .summary small{display:block;color:#777;margin-bottom:5px} .summary strong{font-size:27px}
+.summary .mini b{font-size:18px} .summary .child1{border-top:4px solid #3B82F6}.summary .child2{border-top:4px solid #F08AA5}
+.child-block{background:white;border-radius:22px;padding:16px;margin:16px 0;overflow:hidden}
+.child-head{display:flex;justify-content:space-between;align-items:center;font-size:20px;margin-bottom:12px} .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px}
+.child1-block .dot{background:#3B82F6}.child2-block .dot{background:#F08AA5}.muted{color:#999;font-size:14px}
+.cal{width:100%;border-collapse:separate;border-spacing:3px;table-layout:fixed} .cal th{font-size:11px;color:#888;padding:5px 0}
+.cal td{height:76px;vertical-align:top;background:#FAF9F6;border-radius:9px;padding:5px;overflow:hidden} .cal td.empty{background:transparent}
+.day{font-size:11px;color:#777;margin-bottom:3px} .event{font-size:10px;font-weight:700;line-height:1.25;padding:3px 4px;border-radius:5px;margin:2px 0;background:#EEF4FF}
+.child2-block .event{background:#FFF0F4} .event.leave{background:#EEE;color:#888;text-decoration:line-through} .event.done::before{content:"✓ ";}
+.nav{position:fixed;bottom:0;left:0;right:0;background:rgba(255,255,255,.94);border-top:1px solid #ddd;display:flex;justify-content:center;z-index:5}
+.nav-inner{max-width:980px;width:100%;display:grid;grid-template-columns:repeat(4,1fr)} .nav label{text-align:center;padding:12px 4px 18px;font-size:12px;font-weight:700;color:#777;cursor:pointer}
+.page{display:none} #tab-month:checked~.app .page-month,#tab-package:checked~.app .page-package,#tab-pay:checked~.app .page-pay,#tab-stats:checked~.app .page-stats{display:block}
+#tab-month:checked~.app .nav label[for=tab-month],#tab-package:checked~.app .nav label[for=tab-package],#tab-pay:checked~.app .nav label[for=tab-pay],#tab-stats:checked~.app .nav label[for=tab-stats]{color:#111}
+.card{background:white;border-radius:20px;padding:18px;margin:12px 0} .eyebrow{color:#777;font-size:13px} .unit{font-size:36px;font-weight:850;margin:7px 0} .sub{color:#777;line-height:1.6} .pill{display:inline-block;padding:5px 9px;border-radius:99px;background:#F0EFEA;font-size:12px;margin-top:8px}
+.section-title{font-size:26px;margin:22px 0 12px} .payment{display:flex;justify-content:space-between;gap:10px;align-items:center} .payment b{font-size:21px}
+.chart{height:210px;background:white;border-radius:20px;padding:20px 12px 10px;display:flex;align-items:flex-end;gap:6px;overflow-x:auto}
+.bar-group{min-width:55px;text-align:center} .bars{height:160px;display:flex;align-items:flex-end;justify-content:center;gap:4px} .bar{display:block;width:15px;border-radius:6px 6px 2px 2px}
+.liam-bar{background:#3B82F6}.amelia-bar{background:#F08AA5}.bar-group span{font-size:11px;color:#777}
+.legend{display:flex;gap:18px;margin:12px 3px} .legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}
+@media(max-width:620px){.app{padding-left:12px;padding-right:12px}h1{font-size:27px}.summary{grid-template-columns:1fr 1fr}.summary>div:first-child{grid-column:1/-1}.cal td{height:66px;padding:3px}.event{font-size:8.5px;padding:2px}.child-block{padding:10px}}
+
+.page-package .section,.page-pay .section,.page-stats .section{display:flex;justify-content:space-between;align-items:end;margin:22px 0 8px}
+.page-package .section h2,.page-pay .section h2,.page-stats .section h2{margin:0;font-size:20px}
+.page-package .card,.page-pay .card,.page-stats .card{background:#fff;border-radius:19px;padding:15px;margin:9px 0;box-shadow:0 7px 24px #29251d0c}
+.page-package .card h3{margin:0 0 4px;font-size:18px}
+.page-package .row,.page-pay .row{display:flex;justify-content:space-between;gap:15px;padding:10px 0;border-top:1px solid #e8e3da}
+.page-package .row:first-of-type,.page-pay .row:first-of-type{border-top:0}
+.page-package .amt,.page-pay .amt{font-size:19px;font-weight:900}
+.page-package .muted,.page-pay .muted,.page-stats .muted{color:#77746d;font-size:13px}
+.page-package .tag{display:inline-block;background:#f0ede7;border-radius:999px;padding:4px 8px;font-size:11px;margin:5px 4px 0 0}
+.page-package .per-lesson{font-size:30px;font-weight:900;line-height:1.05;margin:8px 0 10px}
+.page-package .per-lesson small{font-size:13px;color:#77746d;font-weight:700}
+.page-stats .barrow{display:grid;grid-template-columns:42px 1fr 70px;gap:8px;align-items:center;margin:12px 0}
+.page-stats .dualtrack{height:16px;display:flex;gap:3px;align-items:center}
+.page-stats .track-half{height:7px;background:#eee9e1;border-radius:99px;overflow:hidden;flex:1}
+.page-stats .fill-child1{height:100%;background:#3B82F6;border-radius:99px}
+.page-stats .fill-child2{height:100%;background:#F08AA5;border-radius:99px}
+.page-stats .legend-v3{display:flex;gap:14px;color:#77746d;font-size:12px;margin:6px 0 14px}
+.page-stats .legend-v3 i{width:9px;height:9px;border-radius:50%;display:inline-block;margin-right:4px}
+
+/* V6: restore V3 visual language while retaining V4 calendars */
+.month-strip{scroll-snap-type:x proximity}
+.month-strip label{scroll-snap-align:center}
+.month-panel .summary{
+  background:#242521;color:#fff;border-radius:28px;padding:22px;
+  display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0 20px
+}
+.month-panel .summary>div{background:transparent;border-radius:0;padding:0}
+.month-panel .summary>div:first-child{grid-column:1/-1}
+.month-panel .summary>div:first-child small{font-size:14px;color:#b9b9b6;letter-spacing:.04em}
+.month-panel .summary>div:first-child strong{display:block;font-size:46px;line-height:1.05;margin:8px 0 12px;color:#fff}
+.month-panel .summary .mini{background:#353633!important;border:0!important;border-radius:18px!important;padding:16px!important}
+.month-panel .summary .mini small{font-size:17px;color:#fff;margin-bottom:6px}
+.month-panel .summary .mini b{font-size:25px;color:#fff}
+.month-panel .child-block{margin-top:14px}
+
+/* Package child sheets */
+.package-tabs{display:flex;background:#e9e6df;border-radius:999px;padding:4px;margin:8px 0 18px}
+.package-tabs label{flex:1;text-align:center;padding:10px;border-radius:999px;font-weight:800;cursor:pointer}
+.package-sheet{display:none}
+#pkg-child1:checked~.app .package-tabs label[for=pkg-child1],
+#pkg-child2:checked~.app .package-tabs label[for=pkg-child2]{background:#fff;box-shadow:0 1px 5px #0001}
+#pkg-child1:checked~.app .page-package .child1-sheet{display:block}
+#pkg-child2:checked~.app .page-package .child2-sheet{display:block}
+
+/* V3-style stacked stats */
+.page-stats .barrow-v6{display:grid;grid-template-columns:46px 1fr 76px;gap:10px;align-items:center;margin:18px 0}
+.page-stats .barrow-v6>span:first-child{font-weight:800;font-size:16px}
+.page-stats .stacktrack{height:11px;background:#ebe8e2;border-radius:99px;overflow:hidden;display:flex}
+.page-stats .seg-child1{height:100%;background:#3B82F6}
+.page-stats .seg-child2{height:100%;background:#F08AA5}
+.page-stats .bar-total{font-size:17px;font-weight:900;text-align:right}
+.page-stats .stats-note{color:#85817a;font-size:13px;margin-top:18px;line-height:1.5}
+@media(max-width:620px){
+ .month-panel .summary{padding:18px;border-radius:24px}
+ .month-panel .summary>div:first-child strong{font-size:42px}
+}
+
+.person-badge{display:inline-block;padding:3px 8px;border-radius:999px;font-size:10px;font-weight:800;margin-right:6px}
+.person-badge.child1{background:#eaf2ff;color:#2869cf}
+.person-badge.child2{background:#fff0f4;color:#c75c79}
+.renew-note{background:#fff8df;border:1px solid #f0df9b;border-radius:14px;padding:12px 13px;margin:10px 0 14px;font-size:12px;line-height:1.5;color:#666}
+
+/* V8 fixes */
+.month-strip{direction:rtl;scroll-snap-type:x proximity}
+.month-strip label{direction:ltr;scroll-snap-align:center}
+.payment-person{display:inline-block;padding:3px 8px;border-radius:999px;font-size:10px;font-weight:800;margin:0 7px 5px 0}
+.payment-person.child1{background:#eaf2ff;color:#2869cf}
+.payment-person.child2{background:#fff0f4;color:#c75c79}
+.renew-note .en{display:none}
+#lang-en:checked~.app .renew-note .zh{display:none!important}
+#lang-en:checked~.app .renew-note .en{display:inline!important}
+.month-strip{flex-direction:row-reverse}
+.month-strip{
+  direction:ltr!important;
+  flex-direction:row!important;
+  overflow-x:auto!important;
+  justify-content:flex-start!important;
+  scroll-snap-type:x proximity;
+  /* iOS standalone file preview does not honor programmatic scrollLeft.
+     Negative leading spacer makes the initial visible window begin around Jul. */
+  padding-left:0!important;
+}
+.month-strip::before{
+  content:"";
+  flex:0 0 0;
+}
+.month-strip label{direction:ltr!important;flex:0 0 55px}
+
+.month-strip{direction:rtl!important;flex-direction:row-reverse!important}
+.month-strip label{direction:ltr!important}
+
+.bottom-nav, .nav, nav.bottom{
+  grid-template-columns:repeat(3,1fr)!important;
+}
+
+.bottom-nav{
+  display:grid!important;
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  width:100%!important;
+}
+.bottom-nav label{
+  width:100%!important;
+  min-width:0!important;
+  margin:0!important;
+  justify-self:stretch!important;
+  text-align:center!important;
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  justify-content:center!important;
+}
+
+.bottom-nav,.tabbar,.bottom-tabs,.nav-bottom{
+  display:grid!important;
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  width:100%!important;
+  max-width:none!important;
+  gap:0!important;
+  padding-left:0!important;
+  padding-right:0!important;
+}
+.bottom-nav>label,.tabbar>label,.bottom-tabs>label,.nav-bottom>label{
+  width:100%!important;
+  max-width:none!important;
+  min-width:0!important;
+  margin:0!important;
+  padding-left:0!important;
+  padding-right:0!important;
+  transform:none!important;
+}
+
+.nav-inner{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;width:100%!important;gap:0!important}
+.nav-inner>label{width:100%!important;min-width:0!important;margin:0!important;padding-left:0!important;padding-right:0!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;text-align:center!important}
+.page-manage{display:none}
+#page-manage:checked~.app .page{display:none!important}
+#page-manage:checked~.app .page-manage{display:block!important}
+.manage-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.sync-pill{font-size:11px;font-weight:800;padding:7px 10px;background:#fff3c4;border-radius:999px;white-space:nowrap}
+.manage-actions{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0 18px}
+.manage-action{border:0;border-radius:18px;background:#fff;padding:15px 8px;font:inherit;font-size:22px;box-shadow:0 1px 0 #00000008}
+.manage-action b{display:block;font-size:12px;margin-top:5px}
+.manage-action.active{background:#242521;color:white}
+.manage-form{display:none;background:#fff;border-radius:24px;padding:18px;margin-bottom:16px}
+.manage-form.show{display:block}
+.manage-form h3{margin:0 0 14px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.form-grid label{font-size:12px;font-weight:700;color:#666;display:flex;flex-direction:column;gap:6px}
+.form-grid .full{grid-column:1/-1}
+.form-grid input,.form-grid select,.form-grid textarea{width:100%;box-sizing:border-box;border:1px solid #ddd8cf;border-radius:12px;padding:11px;background:#faf9f6;font:inherit;color:#222}
+.primary-btn{width:100%;border:0;border-radius:14px;padding:13px;margin-top:14px;background:#242521;color:#fff;font-weight:800;font-size:14px}
+.manage-list-card{margin-top:12px}
+.manage-course-row{padding:11px 0;border-bottom:1px solid #ebe7df;display:flex;justify-content:space-between;gap:12px}
+.manage-course-row:last-child{border-bottom:0}
+.manage-course-row b{display:block}.manage-course-row small{color:#8a867f}
+.toast-v14{position:fixed;left:50%;bottom:95px;transform:translateX(-50%);background:#222;color:#fff;padding:10px 14px;border-radius:999px;font-size:12px;z-index:99;display:none}
+@media(max-width:620px){.form-grid{grid-template-columns:1fr}.form-grid .full{grid-column:auto}.manage-actions{gap:6px}.manage-action{padding:13px 4px}}
+
+.nav{width:100%!important;overflow:hidden!important}
+.nav-inner{
+  width:100%!important;max-width:none!important;
+  display:grid!important;grid-template-columns:repeat(4,25%)!important;
+  grid-template-rows:1fr!important;gap:0!important;
+  flex-wrap:nowrap!important;overflow:hidden!important;
+}
+.nav-inner>label{
+  width:auto!important;min-width:0!important;max-width:none!important;
+  margin:0!important;padding:8px 0!important;
+  display:flex!important;flex-direction:column!important;
+  align-items:center!important;justify-content:center!important;
+  white-space:nowrap!important;box-sizing:border-box!important;
+}
+
+.manage-tab-radio{position:absolute!important;opacity:0!important;pointer-events:none!important}
+.manage-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:12px 0 18px}
+.manage-tabs label{border-radius:17px;background:#fff;padding:14px 5px;text-align:center;font-size:21px;cursor:pointer}
+.manage-tabs label b{display:block;font-size:11px;margin-top:4px}
+.manage-form{display:none!important}
+#manage-new:checked~.manage-tabs label[for="manage-new"],
+#manage-renew:checked~.manage-tabs label[for="manage-renew"],
+#manage-exception:checked~.manage-tabs label[for="manage-exception"]{background:#242521;color:#fff}
+#manage-new:checked~#form-new-course{display:block!important}
+#manage-renew:checked~#form-renew{display:block!important}
+#manage-exception:checked~#form-exception{display:block!important}
+
+/* V16 root fixes */
+.nav{
+  width:100%!important;
+  overflow:hidden!important;
+}
+.nav-inner{
+  display:flex!important;
+  flex-wrap:nowrap!important;
+  width:100%!important;
+  gap:0!important;
+}
+.nav-inner>label{
+  flex:1 1 25%!important;
+  width:25%!important;
+  min-width:0!important;
+  max-width:25%!important;
+  box-sizing:border-box!important;
+  white-space:nowrap!important;
+  overflow:hidden!important;
+}
+
+/* Legacy page radios stay hidden, but actual form fields must be visible */
+.form-grid input,
+.form-grid select,
+.form-grid textarea{
+  position:static!important;
+  opacity:1!important;
+  pointer-events:auto!important;
+  display:block!important;
+  visibility:visible!important;
+  min-height:52px!important;
+  width:100%!important;
+  box-sizing:border-box!important;
+  border:1.5px solid #d7d1c7!important;
+  border-radius:14px!important;
+  background:#faf9f6!important;
+  padding:12px 14px!important;
+  color:#222!important;
+  font:inherit!important;
+  -webkit-appearance:auto!important;
+  appearance:auto!important;
+}
+.form-grid textarea{min-height:84px!important}
+
+/* Date fields need to look tappable in iPhone preview */
+.form-grid input[type="date"],
+.form-grid input[type="time"]{
+  min-height:54px!important;
+  background:#fff!important;
+  border:1.5px solid #cbc4b8!important;
+  padding:10px 12px!important;
+  color:#222!important;
+  -webkit-text-fill-color:#222!important;
+}
+.form-grid input[type="date"]::-webkit-date-and-time-value,
+.form-grid input[type="time"]::-webkit-date-and-time-value{
+  text-align:left!important;
+}
+
+/* Keep only control radios hidden */
+.manage-tab-radio{
+  position:absolute!important;
+  opacity:0!important;
+  pointer-events:none!important;
+  width:1px!important;
+  height:1px!important;
+  min-height:0!important;
+  padding:0!important;
+  border:0!important;
+}
+
+/* V17 visual alignment fixes */
+
+/* Keep every field inside the card */
+.page-manage .form-grid,
+.page-manage .form-grid label{
+  min-width:0!important;
+  max-width:100%!important;
+  width:100%!important;
+  box-sizing:border-box!important;
+}
+
+/* Make all controls visually identical */
+.page-manage .form-grid input,
+.page-manage .form-grid select,
+.page-manage .form-grid textarea{
+  width:100%!important;
+  max-width:100%!important;
+  min-width:0!important;
+  box-sizing:border-box!important;
+  border:1.5px solid #d7d1c7!important;
+  border-radius:14px!important;
+  background:#faf9f6!important;
+  color:#222!important;
+  min-height:52px!important;
+  padding:12px 14px!important;
+  margin:0!important;
+  overflow:hidden!important;
+}
+
+/* iPhone date/time fields: prevent native control from growing wider */
+.page-manage .form-grid input[type="date"],
+.page-manage .form-grid input[type="time"]{
+  width:100%!important;
+  max-width:100%!important;
+  min-width:0!important;
+  display:block!important;
+  box-sizing:border-box!important;
+  background:#faf9f6!important;
+  border:1.5px solid #d7d1c7!important;
+  border-radius:14px!important;
+  padding:12px 14px!important;
+  -webkit-appearance:none!important;
+  appearance:none!important;
+  overflow:hidden!important;
+}
+.page-manage .form-grid input[type="date"]::-webkit-date-and-time-value,
+.page-manage .form-grid input[type="time"]::-webkit-date-and-time-value{
+  text-align:left!important;
+  min-width:0!important;
+}
+
+/* Keep helper text aligned with the field edge */
+.tap-hint{
+  display:block!important;
+  width:100%!important;
+  box-sizing:border-box!important;
+  padding-left:0!important;
+  margin-top:2px!important;
+  color:#aaa59d!important;
+}
+
+/* Restore a comfortable bottom nav height while keeping four items on one row */
+.nav{
+  min-height:82px!important;
+  height:auto!important;
+  padding-bottom:env(safe-area-inset-bottom)!important;
+  box-sizing:border-box!important;
+  background:#fff!important;
+}
+.nav-inner{
+  min-height:82px!important;
+  height:82px!important;
+  align-items:stretch!important;
+}
+.nav-inner>label{
+  min-height:82px!important;
+  height:82px!important;
+  padding:10px 2px 9px!important;
+  justify-content:center!important;
+  line-height:1.15!important;
+}
+.nav-inner>label .ico{
+  font-size:22px!important;
+  line-height:1!important;
+  margin-bottom:5px!important;
+}
+.nav-inner>label .zh,
+.nav-inner>label .en{
+  line-height:1.1!important;
+}
+
+/* V18 — restore original V1 bottom navigation proportions */
+.nav{
+  position:fixed!important;
+  left:50%!important;
+  right:auto!important;
+  bottom:0!important;
+  transform:translateX(-50%)!important;
+  width:min(780px,100%)!important;
+  height:auto!important;
+  min-height:0!important;
+  background:#fffefbdf!important;
+  -webkit-backdrop-filter:blur(16px)!important;
+  backdrop-filter:blur(16px)!important;
+  border-top:1px solid #e8e3da!important;
+  display:block!important;
+  padding:8px 8px calc(8px + env(safe-area-inset-bottom))!important;
+  box-sizing:border-box!important;
+  overflow:visible!important;
+  z-index:10!important;
+}
+.nav-inner{
+  display:grid!important;
+  grid-template-columns:repeat(4,1fr)!important;
+  width:100%!important;
+  max-width:none!important;
+  min-height:0!important;
+  height:auto!important;
+  gap:0!important;
+  align-items:center!important;
+}
+.nav-inner>label{
+  width:auto!important;
+  min-width:0!important;
+  max-width:none!important;
+  min-height:0!important;
+  height:auto!important;
+  margin:0!important;
+  padding:5px!important;
+  display:block!important;
+  text-align:center!important;
+  font-size:11px!important;
+  line-height:1.2!important;
+  font-weight:700!important;
+  color:#777!important;
+  white-space:nowrap!important;
+  overflow:visible!important;
+}
+.nav-inner>label .ico{
+  display:block!important;
+  font-size:20px!important;
+  line-height:1.15!important;
+  margin:0!important;
+  margin-bottom:1px!important;
+}
+#page-months:checked~.app .nav-inner label[for="page-months"],
+#page-packages:checked~.app .nav-inner label[for="page-packages"],
+#page-stats:checked~.app .nav-inner label[for="page-stats"],
+#page-manage:checked~.app .nav-inner label[for="page-manage"]{
+  color:#111!important;
+}
+
+/* V19 Cloud */
+body.cloud-loading .app{visibility:hidden}
+.cloud-auth{
+  position:fixed;inset:0;z-index:200;background:#f7f5f0;
+  display:flex;align-items:center;justify-content:center;padding:24px;
+  box-sizing:border-box;
+}
+.cloud-auth.hidden{display:none}
+.auth-card{
+  width:min(430px,100%);background:#fff;border-radius:28px;padding:26px;
+  box-shadow:0 18px 60px #2c271d18;box-sizing:border-box;
+}
+.auth-card h1{font-size:28px;margin:0 0 8px}
+.auth-card p{color:#77746d;line-height:1.55;margin:0 0 18px}
+.auth-card input{
+  opacity:1!important;position:static!important;pointer-events:auto!important;
+  display:block!important;width:100%!important;min-height:54px!important;
+  box-sizing:border-box!important;border:1.5px solid #d7d1c7!important;
+  border-radius:14px!important;background:#faf9f6!important;padding:12px 14px!important;
+  color:#222!important;font:inherit!important;
+}
+.auth-card button{margin-top:12px}
+.auth-status{font-size:13px;color:#77746d;margin-top:12px;line-height:1.5}
+.cloud-userbar{
+  display:flex;justify-content:space-between;gap:12px;align-items:center;
+  background:#fff;border-radius:16px;padding:12px 14px;margin:8px 0 16px;
+}
+.cloud-userbar small{color:#77746d;display:block}
+.cloud-userbar button{
+  border:0;background:#efede8;border-radius:12px;padding:8px 11px;font-weight:800;
+}
+.family-card{background:#fff;border-radius:20px;padding:16px;margin:12px 0 16px}
+.family-card h3{margin:0 0 8px}
+.family-invite-row{display:flex;gap:8px;align-items:center}
+.family-invite-row input{
+  opacity:1!important;position:static!important;pointer-events:auto!important;display:block!important;
+  flex:1;min-width:0;min-height:44px;border:1.5px solid #d7d1c7;border-radius:12px;
+  background:#faf9f6;padding:10px 12px;box-sizing:border-box;font:inherit;
+}
+.family-invite-row button{border:0;border-radius:12px;background:#242521;color:#fff;padding:11px 14px;font-weight:800}
+.cloud-badge{font-size:11px;font-weight:800;padding:7px 10px;background:#e8f7ed;color:#24713e;border-radius:999px;white-space:nowrap}
+.cloud-empty{color:#99958e;padding:18px 0;text-align:center}
+.event.cancelled{background:#f2ebe8;color:#9b5648}
+.event.makeup{background:#e8f1ff;color:#315f9e}
+.month-title{display:flex;justify-content:space-between;align-items:center}
+.pkg-meta{font-size:12px;color:#85817a;margin-top:5px;line-height:1.45}
+.package-cloud-note{margin:8px 2px 16px;line-height:1.5;color:#77746d;font-size:13px}
+#stats-content{padding-bottom:4px}
+.year-row{display:grid;grid-template-columns:42px 1fr 42px;align-items:center}
+.year-row .year{grid-column:2}
+.year-btn{border:0;background:transparent;color:#3988f7;font-size:28px;padding:8px;cursor:pointer}
+</style></head><body class="cloud-loading">
+<input checked="" id="lang-zh" name="lang" type="radio"/>
+<input id="lang-en" name="lang" type="radio"/>
+<input checked="" id="tab-month" name="tab" type="radio"/>
+<input id="tab-package" name="tab" type="radio"/>
+<input id="tab-stats" name="tab" type="radio"/>
+<input id="page-manage" name="tab" type="radio"/>
+<input id="m1" name="month" type="radio"/><input id="m2" name="month" type="radio"/><input id="m3" name="month" type="radio"/><input id="m4" name="month" type="radio"/><input id="m5" name="month" type="radio"/><input id="m6" name="month" type="radio"/><input id="m7" name="month" type="radio"/><input id="m8" name="month" type="radio"/><input id="m9" name="month" type="radio"/><input id="m10" name="month" type="radio"/><input id="m11" name="month" type="radio"/><input checked="" id="m12" name="month" type="radio"/>
+<input id="pkg-child2" name="pkgchild" type="radio"/>
+<input checked="" id="pkg-child1" name="pkgchild" type="radio"/>
+<div class="app">
+<header class="top">
+<h1><span class="zh">孩子才藝課</span><span class="en">Kids Classes</span></h1>
+<div class="lang"><label class="zhbtn" for="lang-zh">中文</label><label class="enbtn" for="lang-en">EN</label></div>
+</header>
+<div class="page page-month">
+<div class="year-row">
+<button class="year-btn" id="year-prev" type="button">‹</button>
+<div class="year" id="active-year">2026</div>
+<button class="year-btn" id="year-next" type="button">›</button>
+</div>
+<div class="month-strip"><label for="m12">Dec</label><label for="m11">Nov</label><label for="m10">Oct</label><label for="m9">Sep</label><label for="m8">Aug</label><label for="m7">Jul</label><label for="m6">Jun</label><label for="m5">May</label><label for="m4">Apr</label><label for="m3">Mar</label><label for="m2">Feb</label><label for="m1">Jan</label></div>
+<div id="cloud-month-panels"></div>
+</div>
+<div class="page page-package">
+<div class="section"><h2><span class="zh">課程 Packages</span><span class="en">Class Packages</span></h2></div>
+<div class="package-tabs">
+<label for="pkg-child1" id="pkg-child1-label">👦 Child 1</label>
+<label for="pkg-child2" id="pkg-child2-label">👧 Child 2</label>
+</div>
+<div class="package-cloud-note">
+<span class="zh">Packages 同時記錄課程方案與付款歷史，資料由家庭雲端同步。</span>
+<span class="en">Packages combines course plans and payment history, synced through your family cloud.</span>
+</div>
+<div class="package-sheet child1-sheet" id="package-child1"></div>
+<div class="package-sheet child2-sheet" id="package-child2"></div>
+</div>
+<div class="page page-stats">
+<div class="section"><h2><span class="zh"><span id="stats-year-zh">2026</span> 每月攤提成本</span><span class="en"><span id="stats-year-en">2026</span> Allocated Monthly Cost</span></h2></div>
+<div class="legend-v3">
+<span><i style="background:#3B82F6"></i><span id="legend-child1">Child 1</span></span>
+<span><i style="background:#F08AA5"></i><span id="legend-child2">Child 2</span></span>
+</div>
+<div id="stats-content"></div>
+<div class="stats-note"><span class="zh">藍色為第一位孩子、粉色為第二位孩子；同一條 bar 為兩人的當月攤提成本。</span><span class="en">Blue is the first child and pink is the second; each bar stacks both children’s allocated monthly costs.</span></div>
+</div>
+<section class="page page-manage">
+<div class="section manage-head">
+<div>
+<h2><span class="zh">管理資料</span><span class="en">Manage data</span></h2>
+<p class="muted"><span class="zh">新增課程、續約 Package，以及登記請假／停課／補課。</span><span class="en">Add classes, renew packages, and record leave, cancellations or make-up lessons.</span></p>
+</div>
+<span class="cloud-badge"><span class="zh">☁︎ 雲端同步</span><span class="en">☁︎ Cloud sync</span></span>
+</div>
+<div class="cloud-userbar">
+<div><b id="cloud-user-name">Family</b><small id="cloud-user-email"></small></div>
+<button id="cloud-signout" type="button"><span class="zh">登出</span><span class="en">Sign out</span></button>
+</div>
+<div class="family-card" id="family-owner-tools" style="display:none">
+<h3><span class="zh">家庭成員</span><span class="en">Family members</span></h3>
+<p class="muted" style="margin:0 0 10px"><span class="zh">輸入先生使用的 Email。之後把同一個網站網址傳給他，他用這個 Email 驗證一次即可加入。</span><span class="en">Authorize your partner's email, then share the same site URL. He verifies that email once to join the family.</span></p>
+<div class="family-invite-row">
+<input id="family-email" placeholder="name@example.com" type="email"/>
+<button id="family-add-email" type="button"><span class="zh">加入</span><span class="en">Add</span></button>
+</div>
+<div class="muted" id="family-invite-list" style="margin-top:10px;font-size:12px"></div>
+</div>
+<input checked="" class="manage-tab-radio" id="manage-new" name="manage-tab" type="radio"/>
+<input class="manage-tab-radio" id="manage-renew" name="manage-tab" type="radio"/>
+<input class="manage-tab-radio" id="manage-exception" name="manage-tab" type="radio"/>
+<div class="manage-tabs">
+<label for="manage-new">＋<b><span class="zh">新增才藝課</span><span class="en">Add class</span></b></label>
+<label for="manage-renew">↻<b><span class="zh">課程續約</span><span class="en">Renew</span></b></label>
+<label for="manage-exception">✓<b><span class="zh">登記異動</span><span class="en">Changes</span></b></label>
+</div>
+<div class="manage-form" id="form-new-course">
+<h3><span class="zh">＋ 新增才藝課</span><span class="en">＋ Add a new class</span></h3>
+<div class="form-grid">
+<label><span class="zh">孩子</span><span class="en">Child</span><select id="course-child"></select></label>
+<label><span class="zh">課程名稱</span><span class="en">Class name</span><input id="course-name" placeholder="例如：足球 / Football"/></label>
+<label><span class="zh">來源</span><span class="en">Source</span><select id="course-source"><option value="external">非幼兒園 / External</option><option value="kindergarten">幼兒園 / Kindergarten</option></select></label>
+<label><span class="zh">固定星期</span><span class="en">Day</span><select id="course-day">
+<option value="1">週一 / Mon</option><option value="2">週二 / Tue</option><option value="3">週三 / Wed</option><option value="4">週四 / Thu</option><option value="5">週五 / Fri</option><option selected="" value="6">週六 / Sat</option><option value="0">週日 / Sun</option>
+</select></label>
+<label><span class="zh">上課頻率</span><span class="en">Frequency</span><select id="course-frequency"><option value="weekly">每週 / Weekly</option><option value="biweekly">每兩週（隔週） / Every 2 weeks</option></select></label>
+<label><span class="zh">第一個上課日</span><span class="en">First class date</span><input id="course-anchor" type="date"/><small class="tap-hint">點一下選日期 / Tap to choose</small></label>
+<label><span class="zh">開始時間</span><span class="en">Start time</span><input id="course-time" type="time"/></label>
+<label><span class="zh">付款人</span><span class="en">Paid by</span><select id="course-payer"><option value="">待補 / TBD</option><option>媽媽</option><option>爸爸</option></select></label>
+<label class="full"><span class="zh">地點</span><span class="en">Location</span><input id="course-location" placeholder="可稍後補"/></label>
+<label class="full"><span class="zh">備註</span><span class="en">Notes</span><textarea id="course-notes" placeholder="Package 不知道也可以先建立" rows="2"></textarea></label>
+</div>
+<button class="primary-btn" id="save-course" type="button"><span class="zh">建立課程</span><span class="en">Create class</span></button>
+</div>
+<div class="manage-form" id="form-renew">
+<h3><span class="zh">↻ 新增／續約 Package</span><span class="en">↻ Add / renew package</span></h3>
+<div class="form-grid">
+<label><span class="zh">課程</span><span class="en">Class</span><select id="renew-course"></select></label>
+<label><span class="zh">付款人</span><span class="en">Paid by</span><select id="renew-payer"><option>媽媽</option><option>爸爸</option><option value="">待補 / TBD</option></select></label>
+<label><span class="zh">開始日期</span><span class="en">Start date</span><input id="renew-start" type="date"/><small class="tap-hint">點一下選日期 / Tap to choose</small></label>
+<label><span class="zh">排課頻率</span><span class="en">Schedule frequency</span><select id="renew-frequency"><option value="inherit">沿用課程設定 / Same as class</option><option value="weekly">每週 / Weekly</option><option value="biweekly">每兩週（隔週） / Every 2 weeks</option></select></label>
+<label><span class="zh">付款日期</span><span class="en">Payment date</span><input id="renew-paid" type="date"/><small class="tap-hint">點一下選日期 / Tap to choose</small></label>
+<label><span class="zh">方案類型</span><span class="en">Package type</span><select id="renew-type"><option value="lessons">堂數 / Lessons</option><option value="months">月份 / Months</option><option value="semester">學期 / Semester</option></select></label>
+<label><span class="zh">堂數／月數</span><span class="en">Lessons / months</span><input id="renew-units" min="1" type="number"/></label>
+<label><span class="zh">學費 NT$</span><span class="en">Tuition NT$</span><input id="renew-amount" min="0" type="number"/></label>
+<label><span class="zh">教材費 NT$</span><span class="en">Materials NT$</span><input id="renew-materials" min="0" type="number" value="0"/></label>
+</div>
+<button class="primary-btn" id="save-renew" type="button"><span class="zh">儲存 Package</span><span class="en">Save package</span></button>
+</div>
+<div class="manage-form" id="form-exception">
+<h3><span class="zh">✓ 登記課程異動</span><span class="en">✓ Record attendance change</span></h3>
+<div class="form-grid">
+<label><span class="zh">課程</span><span class="en">Class</span><select id="exception-course"></select></label>
+<label><span class="zh">日期</span><span class="en">Date</span><input id="exception-date" type="date"/><small class="tap-hint">點一下選日期 / Tap to choose</small></label>
+<label><span class="zh">狀態</span><span class="en">Status</span><select id="exception-status"><option value="leave">請假 / Leave</option><option value="cancelled">停課 / Cancelled</option><option value="makeup">補課 / Make-up</option><option value="attended">正常上課 / Attended</option></select></label>
+<label class="full"><span class="zh">備註</span><span class="en">Notes</span><input id="exception-note"/></label>
+</div>
+<button class="primary-btn" id="save-exception" type="button"><span class="zh">儲存異動</span><span class="en">Save change</span></button>
+</div>
+<div class="card manage-list-card">
+<h3><span class="zh">目前課程</span><span class="en">Current classes</span></h3>
+<div id="managed-course-list"></div>
+</div>
+</section>
+<div class="nav">
+<div class="nav-inner">
+<label for="tab-month">📅<br/><span class="zh">月份</span><span class="en">Months</span></label>
+<label for="tab-package">📦<br/>Packages</label>
+<label for="tab-stats">📊<br/><span class="zh">統計</span><span class="en">Stats</span></label>
+<label for="page-manage"><span class="ico">⚙️</span><span class="zh">管理</span><span class="en">Manage</span></label>
+</div>
+</div>
+</div>
+<div class="cloud-auth" id="cloud-auth">
+<div class="auth-card" id="login-card">
+<h1><span class="zh">家庭才藝課</span><span class="en">Family Classes</span></h1>
+<p><span class="zh">第一次用 Email 驗證一次，之後這台手機會保留登入狀態。</span><span class="en">Verify your email once. This device will keep you signed in afterwards.</span></p>
+<input autocomplete="email" id="login-email" placeholder="Email" type="email"/>
+<button class="primary-btn" id="send-login-link" type="button"><span class="zh">寄登入連結</span><span class="en">Send sign-in link</span></button>
+<div class="auth-status" id="login-status"></div>
+</div>
+<div class="auth-card" id="claim-card" style="display:none">
+<h1><span class="zh">啟用家庭資料</span><span class="en">Activate family data</span></h1>
+<p><span class="zh">這只會做一次。輸入家庭啟用碼，把目前帳號設為家庭管理者。</span><span class="en">One-time setup: enter the family activation code to make this account the family owner.</span></p>
+<input autocomplete="off" id="setup-code" placeholder="FAMILY-XXXXXX" type="text"/>
+<button class="primary-btn" id="claim-family" type="button"><span class="zh">啟用</span><span class="en">Activate</span></button>
+<div class="auth-status" id="claim-status"></div>
+</div>
+</div>
+<div class="toast-v14" id="toast-v14"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1"></script>
+<script id="cloud-app-script">
+(() => {
+  const SUPABASE_URL = 'https://nzjmvpvgljrgqeruybos.supabase.co';
+  const SUPABASE_KEY = 'sb_publishable_5LDTZ4Xxa8I4e5BrcyFR8A_Z1WRhdcI';
+  const { createClient } = window.supabase;
+  const sb = createClient(SUPABASE_URL, SUPABASE_KEY, {
+    auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+  });
+
+  const state = {
+    session: null,
+    membership: null,
+    householdId: null,
+    role: null,
+    children: [],
+    courses: [],
+    schedules: [],
+    packages: [],
+    events: [],
+    invites: [],
+    year: 2026
+  };
+
+  const $ = (id) => document.getElementById(id);
+  const money = (v) => 'NT$' + Math.round(Number(v || 0)).toLocaleString('en-US');
+  const shortMoney = (v) => '$' + Math.round(Number(v || 0)).toLocaleString('en-US');
+  const ymd = (d) => {
+    const y = d.getFullYear(), m = String(d.getMonth()+1).padStart(2,'0'), day = String(d.getDate()).padStart(2,'0');
+    return `${y}-${m}-${day}`;
+  };
+  const parseDate = (s) => s ? new Date(`${s}T12:00:00`) : null;
+  const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate()+n); return x; };
+  const diffDays = (a,b) => Math.round((Date.UTC(a.getFullYear(),a.getMonth(),a.getDate())-Date.UTC(b.getFullYear(),b.getMonth(),b.getDate()))/86400000);
+  const monthNames = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const dayZh = ['日','一','二','三','四','五','六'];
+  const dayEn = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  const emojiMap = {'桌球':'🏓','游泳':'🏊','足球':'⚽','樂高':'🧱','科學':'🔬','舞蹈':'💃','美術':'🎨','鋼琴':'🎹'};
+
+  function toast(t){
+    const el=$('toast-v14'); if(!el) return;
+    el.textContent=t; el.style.display='block'; setTimeout(()=>el.style.display='none',1800);
+  }
+  function showAuth(mode){
+    $('cloud-auth').classList.remove('hidden');
+    $('login-card').style.display = mode==='login' ? 'block':'none';
+    $('claim-card').style.display = mode==='claim' ? 'block':'none';
+    document.body.classList.add('cloud-loading');
+  }
+  function hideAuth(){
+    $('cloud-auth').classList.add('hidden');
+    document.body.classList.remove('cloud-loading');
+  }
+  function courseById(id){ return state.courses.find(c=>c.id===id); }
+  function childById(id){ return state.children.find(c=>c.id===id); }
+  function schedulesFor(courseId){ return state.schedules.filter(s=>s.course_id===courseId); }
+  function packagesFor(courseId){ return state.packages.filter(p=>p.course_id===courseId).sort((a,b)=>a.package_no-b.package_no); }
+  function eventsFor(courseId){ return state.events.filter(e=>e.course_id===courseId); }
+  function childDisplay(c){ return c ? (c.name_en + (c.name_zh && c.name_zh!==c.name_en ? ` ${c.name_zh}`:'')) : ''; }
+  function courseLabel(c){
+    const child=childById(c.child_id);
+    return `${child?.name_en||''} · ${c.source==='kindergarten'?'（幼兒園）':''}${c.name_zh}`;
+  }
+  function courseTitle(c){
+    const prefix = c.source==='kindergarten' ? '（幼兒園）' : '';
+    return `${emojiMap[c.name_zh]||'🎯'} ${prefix}${c.name_zh}`;
+  }
+  function isOccurrence(d,s){
+    if(!s || !s.weekday===undefined) return false;
+    const from=parseDate(s.effective_from), to=parseDate(s.effective_to), anchor=parseDate(s.anchor_date);
+    if(from && d < from) return false;
+    if(to && d > to) return false;
+    if(d.getDay() !== Number(s.weekday)) return false;
+    if(s.frequency==='biweekly'){
+      if(!anchor || d < anchor) return false;
+      return diffDays(d,anchor)%14===0;
+    }
+    return true;
+  }
+  function effectiveEndForPackage(p){
+    if(p.end_date) return parseDate(p.end_date);
+    const start=parseDate(p.start_date);
+    if(!start) return null;
+    if((p.package_type==='months'||p.package_type==='semester') && p.units){
+      return new Date(start.getFullYear(), start.getMonth()+Number(p.units), 0, 12);
+    }
+    return null;
+  }
+  function scheduleDates(courseId, startDate, endDate, limit=400){
+    const out=[], ss=schedulesFor(courseId);
+    if(!startDate || !ss.length) return out;
+    let d=new Date(startDate), maxEnd=endDate || addDays(d, 730);
+    for(let i=0;i<740 && d<=maxEnd && out.length<limit;i++,d=addDays(d,1)){
+      if(ss.some(s=>isOccurrence(d,s))) out.push(ymd(d));
+    }
+    return out;
+  }
+  function lessonDatesForPackage(p){
+    const explicit=state.events
+      .filter(e=>e.package_id===p.id && (e.status==='attended'||e.status==='makeup'))
+      .map(e=>e.session_date).sort();
+    const units=Number(p.units||explicit.length||1);
+    if(explicit.length>=units) return explicit.slice(0,units);
+    const blocked=new Map(eventsFor(p.course_id).map(e=>[e.session_date,e.status]));
+    const start=parseDate(p.start_date), end=effectiveEndForPackage(p);
+    const generated=scheduleDates(p.course_id,start,end,Math.max(units*3,units+20))
+      .filter(d=>!explicit.includes(d) && !['leave','cancelled'].includes(blocked.get(d)));
+    return [...explicit,...generated].sort().slice(0,units);
+  }
+  function countScheduledForPackage(p){
+    if(p.package_type==='lessons') return Number(p.units||0);
+    const start=parseDate(p.start_date), end=effectiveEndForPackage(p);
+    if(!start||!end) return 0;
+    return scheduleDates(p.course_id,start,end,500).length;
+  }
+  function monthListBetween(start,end){
+    const out=[];
+    if(!start||!end) return out;
+    let y=start.getFullYear(), m=start.getMonth();
+    while(y<end.getFullYear() || (y===end.getFullYear() && m<=end.getMonth())){
+      out.push([y,m]);
+      m++; if(m===12){m=0;y++;}
+    }
+    return out;
+  }
+
+  function computeMonthlyCosts(year){
+    const costs=Array.from({length:12},()=>({}));
+    for(const child of state.children) for(let m=0;m<12;m++) costs[m][child.id]=0;
+
+    for(const p of state.packages){
+      const c=courseById(p.course_id); if(!c) continue;
+      const total=Number(p.tuition||0)+Number(p.materials||0);
+      if(!total) continue;
+
+      if(p.package_type==='lessons'){
+        const units=Number(p.units||1);
+        const dates=lessonDatesForPackage(p);
+        const per=total/units;
+        for(const ds of dates){
+          const d=parseDate(ds);
+          if(d && d.getFullYear()===year) costs[d.getMonth()][c.child_id]=(costs[d.getMonth()][c.child_id]||0)+per;
+        }
+      }else{
+        const start=parseDate(p.start_date), end=effectiveEndForPackage(p);
+        if(!start) continue;
+        if(!end){
+          if(start.getFullYear()===year) costs[start.getMonth()][c.child_id]=(costs[start.getMonth()][c.child_id]||0)+total;
+          continue;
+        }
+        const months=monthListBetween(start,end);
+        const per=total/Math.max(months.length,1);
+        for(const [y,m] of months) if(y===year) costs[m][c.child_id]=(costs[m][c.child_id]||0)+per;
+      }
+    }
+    return costs;
+  }
+
+  function calendarEvents(childId,year,monthIndex){
+    const map={};
+    const start=new Date(year,monthIndex,1,12), end=new Date(year,monthIndex+1,0,12);
+    const childCourses=state.courses.filter(c=>c.child_id===childId && c.active!==false);
+
+    for(const c of childCourses){
+      const ss=schedulesFor(c.id);
+      for(let d=new Date(start); d<=end; d=addDays(d,1)){
+        if(!ss.some(s=>isOccurrence(d,s))) continue;
+        const ds=ymd(d);
+        const ex=state.events.find(e=>e.course_id===c.id && e.session_date===ds);
+        (map[ds] ||= []).push({course:c,status:ex?.status||'planned',note:ex?.note||''});
+      }
+      for(const ex of eventsFor(c.id)){
+        const d=parseDate(ex.session_date);
+        if(!d || d<start || d>end) continue;
+        const ds=ex.session_date;
+        if(!(map[ds]||[]).some(x=>x.course.id===c.id)){
+          (map[ds] ||= []).push({course:c,status:ex.status,note:ex.note||''});
+        }
+      }
+    }
+    return map;
+  }
+
+  function eventHtml(item){
+    const cls=item.status==='attended'?'done':item.status==='leave'?'leave':item.status==='cancelled'?'cancelled':item.status==='makeup'?'makeup':'';
+    const suffixZh=item.status==='leave'?'・請假':item.status==='cancelled'?'・停課':item.status==='makeup'?'・補課':'';
+    const suffixEn=item.status==='leave'?' · Leave':item.status==='cancelled'?' · Cancelled':item.status==='makeup'?' · Make-up':'';
+    return `<div class="event ${cls}"><span class="zh">${item.course.name_zh}${suffixZh}</span><span class="en">${item.course.name_en||item.course.name_zh}${suffixEn}</span></div>`;
+  }
+
+  function calendarTable(child,year,monthIndex){
+    const events=calendarEvents(child.id,year,monthIndex);
+    const first=new Date(year,monthIndex,1,12), days=new Date(year,monthIndex+1,0,12).getDate();
+    const offset=(first.getDay()+6)%7;
+    let cells='';
+    for(let i=0;i<offset;i++) cells+='<td class="empty"></td>';
+    for(let day=1;day<=days;day++){
+      const ds=ymd(new Date(year,monthIndex,day,12));
+      const ev=(events[ds]||[]).map(eventHtml).join('');
+      cells+=`<td><div class="day">${day}</div>${ev}</td>`;
+    }
+    const totalCells=Math.ceil((offset+days)/7)*7;
+    for(let i=offset+days;i<totalCells;i++) cells+='<td class="empty"></td>';
+    const rows=cells.match(/(?:<td[\s\S]*?<\/td>){7}/g)?.map(r=>`<tr>${r}</tr>`).join('')||'';
+    return `<table class="cal"><thead><tr>
+      <th><span class="zh">一</span><span class="en">Mon</span></th><th><span class="zh">二</span><span class="en">Tue</span></th><th><span class="zh">三</span><span class="en">Wed</span></th><th><span class="zh">四</span><span class="en">Thu</span></th><th><span class="zh">五</span><span class="en">Fri</span></th><th><span class="zh">六</span><span class="en">Sat</span></th><th><span class="zh">日</span><span class="en">Sun</span></th>
+      </tr></thead><tbody>${rows}</tbody></table>`;
+  }
+
+  function renderMonths(){
+    $('active-year').textContent=state.year;
+    const costs=computeMonthlyCosts(state.year);
+    const c1=state.children[0], c2=state.children[1];
+    let html='';
+    for(let m=0;m<12;m++){
+      const c1cost=c1?(costs[m][c1.id]||0):0, c2cost=c2?(costs[m][c2.id]||0):0, total=c1cost+c2cost;
+      const titleZh=`${state.year}年 ${m+1}月`, titleEn=`${new Date(state.year,m,1).toLocaleString('en-US',{month:'long'})} ${state.year}`;
+      html+=`<section class="month-panel m${m+1}" id="month-${m+1}">
+        <div class="month-title"><span class="zh">${titleZh}</span><span class="en">${titleEn}</span></div>
+        <div class="summary">
+          <div><small><span class="zh">${monthNames[m]} ${state.year} · 本月攤提成本</span><span class="en">${monthNames[m]} ${state.year} · Allocated monthly cost</span></small><strong>${shortMoney(total)}</strong></div>
+          <div class="mini child1"><small>👦 ${c1?childDisplay(c1):'—'}</small><b>${shortMoney(c1cost)}</b></div>
+          <div class="mini child2"><small>👧 ${c2?childDisplay(c2):'—'}</small><b>${shortMoney(c2cost)}</b></div>
+        </div>
+        ${c1?`<div class="child-block child1-block"><div class="child-head"><div><span class="dot"></span><b>${childDisplay(c1)}</b></div><strong>${money(c1cost)}</strong></div>${calendarTable(c1,state.year,m)}</div>`:''}
+        ${c2?`<div class="child-block child2-block"><div class="child-head"><div><span class="dot"></span><b>${childDisplay(c2)}</b></div><strong>${money(c2cost)}</strong></div>${calendarTable(c2,state.year,m)}</div>`:''}
+      </section>`;
+    }
+    $('cloud-month-panels').innerHTML=html;
+  }
+
+  function scheduleSummary(c){
+    const ss=schedulesFor(c.id).sort((a,b)=>(a.effective_from||'').localeCompare(b.effective_from||''));
+    if(!ss.length) return '';
+    const s=ss[ss.length-1];
+    const freqZh=s.frequency==='biweekly'?'隔週':'每週';
+    const freqEn=s.frequency==='biweekly'?'Every other':'Every';
+    const time=s.start_time?` ${s.start_time.slice(0,5)}`:'';
+    const start=s.effective_from?'':` · <span class="zh">開始日待補</span><span class="en">start date TBD</span>`;
+    return `<span class="zh">${freqZh}週${dayZh[s.weekday]}${time}${start}</span><span class="en">${freqEn} ${dayEn[s.weekday]}${time}${start}</span>`;
+  }
+
+  function packagePeriod(p){
+    const a=p.start_date? p.start_date.replaceAll('-','/'):'—';
+    const b=p.end_date? `–${p.end_date.replaceAll('-','/')}`:'';
+    return a+b;
+  }
+  function packageTypeText(p){
+    if(p.package_no===0) return `<span class="zh">試上</span><span class="en">Trial</span>`;
+    if(p.package_type==='lessons') return `${p.units||'—'} <span class="zh">堂</span><span class="en">lessons</span>`;
+    if(p.package_type==='months') return `${p.units||'—'} <span class="zh">個月</span><span class="en">months</span>`;
+    return `<span class="zh">1學期</span><span class="en">1 semester</span>`;
+  }
+  function averagePerLesson(c){
+    const ps=packagesFor(c.id).filter(p=>p.package_no!==0);
+    let cost=0, lessons=0;
+    for(const p of ps){
+      const cnt=p.package_type==='lessons'?Number(p.units||0):countScheduledForPackage(p);
+      if(cnt>0){ cost+=Number(p.tuition||0)+Number(p.materials||0); lessons+=cnt; }
+    }
+    return lessons?cost/lessons:null;
+  }
+  function packageCard(c){
+    const ps=packagesFor(c.id), avg=averagePerLesson(c), prefix=c.source==='kindergarten'?'（幼兒園）':'';
+    const rows=ps.length?ps.map(p=>{
+      const total=Number(p.tuition||0)+Number(p.materials||0);
+      const materials=Number(p.materials||0)>0?` · <span class="zh">含教材 ${shortMoney(p.materials)}</span><span class="en">materials ${shortMoney(p.materials)}</span>`:'';
+      const payer=p.payer?` · <span class="zh">付款：${p.payer}</span><span class="en">Paid by ${p.payer}</span>`:'';
+      return `<div class="row"><div><b>${p.package_no===0?packageTypeText(p):`Package ${p.package_no}`}</b><div class="muted">${packagePeriod(p)} · ${packageTypeText(p)}${materials}${payer}</div></div><div class="amt">${shortMoney(total)}</div></div>`;
+    }).join(''):`<div class="cloud-empty"><span class="zh">Package 待補</span><span class="en">Package details TBD</span></div>`;
+    return `<div class="card"><h3>${emojiMap[c.name_zh]||'🎯'} <span class="zh">${prefix}${c.name_zh}</span><span class="en">${c.source==='kindergarten'?'(Kindergarten) ':''}${c.name_en||c.name_zh}</span></h3>
+      <div class="per-lesson">${avg?money(avg):'—'} <small>/ <span class="zh">堂</span><span class="en">lesson</span></small></div>
+      <div class="muted">${scheduleSummary(c)}</div>${rows}</div>`;
+  }
+  function renderPackages(){
+    const c1=state.children[0], c2=state.children[1];
+    if(c1){
+      $('pkg-child1-label').innerHTML=`👦 ${childDisplay(c1)}`;
+      $('package-child1').innerHTML=state.courses.filter(c=>c.child_id===c1.id&&c.active!==false).map(packageCard).join('')||'<div class="cloud-empty">—</div>';
+    }
+    if(c2){
+      $('pkg-child2-label').innerHTML=`👧 ${childDisplay(c2)}`;
+      $('package-child2').innerHTML=state.courses.filter(c=>c.child_id===c2.id&&c.active!==false).map(packageCard).join('')||'<div class="cloud-empty">—</div>';
+    }
+  }
+
+  function renderStats(){
+    const costs=computeMonthlyCosts(state.year), c1=state.children[0], c2=state.children[1];
+    $('stats-year-zh').textContent=state.year; $('stats-year-en').textContent=state.year;
+    $('legend-child1').textContent=c1?childDisplay(c1):'Child 1';
+    $('legend-child2').textContent=c2?childDisplay(c2):'Child 2';
+    const totals=costs.map(x=>(c1?(x[c1.id]||0):0)+(c2?(x[c2.id]||0):0));
+    const max=Math.max(...totals,1);
+    $('stats-content').innerHTML=costs.map((x,m)=>{
+      const a=c1?(x[c1.id]||0):0,b=c2?(x[c2.id]||0):0,total=a+b;
+      return `<div class="barrow-v6"><span>${monthNames[m]}</span><div class="stacktrack"><div class="seg-child1" style="width:${(a/max*100).toFixed(2)}%"></div><div class="seg-child2" style="width:${(b/max*100).toFixed(2)}%"></div></div><div class="bar-total">${shortMoney(total)}</div></div>`;
+    }).join('');
+  }
+
+  function renderManage(){
+    $('cloud-user-email').textContent=state.session?.user?.email||'';
+    $('cloud-user-name').textContent=state.role==='owner'?'Family owner':'Family member';
+    $('family-owner-tools').style.display=state.role==='owner'?'block':'none';
+    const childOptions=state.children.map(c=>`<option value="${c.id}">${childDisplay(c)}</option>`).join('');
+    $('course-child').innerHTML=childOptions;
+    const courseOptions=state.courses.filter(c=>c.active!==false).map(c=>`<option value="${c.id}">${courseLabel(c)}</option>`).join('');
+    $('renew-course').innerHTML=courseOptions;
+    $('exception-course').innerHTML=courseOptions;
+
+    $('managed-course-list').innerHTML=state.courses.filter(c=>c.active!==false).map(c=>{
+      const p=packagesFor(c.id), ss=schedulesFor(c.id);
+      const latest=ss.sort((a,b)=>(a.created_at||'').localeCompare(b.created_at||''))[ss.length-1];
+      let schedule=latest ? `${latest.frequency==='biweekly'?'隔週':'每週'}週${dayZh[latest.weekday]}${latest.start_time?' '+latest.start_time.slice(0,5):''}` : '排課待補';
+      if(latest && !latest.effective_from) schedule+=' · 開始日待補';
+      return `<div class="manage-course-row"><div><b>${courseLabel(c)}</b><small>${schedule}</small></div><small>${p.length?`${p.length} Package`:'Package 待補'}</small></div>`;
+    }).join('');
+
+    if(state.role==='owner'){
+      $('family-invite-list').innerHTML=state.invites.length
+        ? state.invites.map(i=>`${i.email}${i.accepted_at?' ✓':' · pending'}`).join('<br>')
+        : '<span class="zh">目前沒有待加入 Email</span><span class="en">No authorized emails yet</span>';
+    }
+  }
+
+  function renderAll(){
+    renderMonths(); renderPackages(); renderStats(); renderManage();
+  }
+
+  async function loadData(){
+    const hid=state.householdId;
+    const [children,courses,schedules,packages,events,invites]=await Promise.all([
+      sb.from('children').select('*').eq('household_id',hid).order('sort_order'),
+      sb.from('courses').select('*').eq('household_id',hid).order('created_at'),
+      sb.from('course_schedules').select('*').order('created_at'),
+      sb.from('packages').select('*').order('package_no'),
+      sb.from('session_events').select('*').order('session_date'),
+      state.role==='owner'?sb.from('household_invites').select('*').eq('household_id',hid).order('created_at'):Promise.resolve({data:[],error:null})
+    ]);
+    for(const r of [children,courses,schedules,packages,events,invites]) if(r.error) throw r.error;
+    state.children=children.data||[]; state.courses=courses.data||[]; state.schedules=schedules.data||[];
+    state.packages=packages.data||[]; state.events=events.data||[]; state.invites=invites.data||[];
+    renderAll();
+  }
+
+  async function resolveMembership(){    await sb.rpc('accept_household_invites');
+    let r=await sb.from('household_members').select('household_id,role,display_name').eq('user_id',state.session.user.id).limit(1);
+    if(r.error) throw r.error;
+    if(!r.data?.length){ showAuth('claim'); return false; }
+    state.membership=r.data[0]; state.householdId=r.data[0].household_id; state.role=r.data[0].role;
+    hideAuth(); await loadData(); return true;
+  }
+
+  async function bootstrap(){
+    const {data:{session}}=await sb.auth.getSession();
+    state.session=session;
+    if(!session){ showAuth('login'); return; }
+    try{ await resolveMembership(); }catch(e){ console.error(e); showAuth('claim'); $('claim-status').textContent=e.message||String(e); }
+  }
+
+  $('send-login-link').addEventListener('click',async()=>{
+    const email=$('login-email').value.trim();
+    if(!email){ $('login-status').textContent='請輸入 Email'; return; }
+    if(location.protocol==='file:'){ $('login-status').textContent='登入需要使用正式上線網址；目前這個本機預覽只能看版面。'; return; }
+    $('login-status').textContent='寄送中…';
+    const redirectTo=location.origin+location.pathname;
+    const {error}=await sb.auth.signInWithOtp({email,options:{emailRedirectTo:redirectTo,shouldCreateUser:true}});
+    $('login-status').textContent=error?error.message:'登入連結已寄出，請到信箱點開。';
+  });
+
+  $('claim-family').addEventListener('click',async()=>{
+    const code=$('setup-code').value.trim();
+    if(!code){ $('claim-status').textContent='請輸入家庭啟用碼'; return; }
+    $('claim-status').textContent='啟用中…';
+    const {error}=await sb.rpc('claim_initial_owner',{setup_code:code});
+    if(error){ $('claim-status').textContent=error.message; return; }
+    await resolveMembership();
+  });
+
+  $('cloud-signout').addEventListener('click',async()=>{ await sb.auth.signOut(); location.reload(); });
+
+  $('family-add-email').addEventListener('click',async()=>{
+    const email=$('family-email').value.trim().toLowerCase();
+    if(!email){toast('請輸入 Email');return;}
+    const {error}=await sb.from('household_invites').insert({household_id:state.householdId,email,role:'editor',invited_by:state.session.user.id});
+    if(error){toast(error.message);return;}
+    $('family-email').value=''; toast('家庭 Email 已加入'); await loadData();
+  });
+
+  $('save-course').addEventListener('click',async()=>{
+    const raw=$('course-name').value.trim(); if(!raw){toast('請輸入課程名稱');return;}
+    const parts=raw.split('/').map(x=>x.trim()).filter(Boolean);
+    const frequency=$('course-frequency').value, first=$('course-anchor').value||null;
+    if(frequency==='biweekly'&&!first){toast('隔週課程需要第一個上課日');return;}
+    const childId=$('course-child').value;
+    const {data:c,error}=await sb.from('courses').insert({
+      household_id:state.householdId,child_id:childId,name_zh:parts[0],name_en:parts[1]||parts[0],
+      source:$('course-source').value,default_payer:$('course-payer').value||null,
+      location:$('course-location').value||null,notes:$('course-notes').value||null
+    }).select().single();
+    if(error){toast(error.message);return;}
+    const {error:se}=await sb.from('course_schedules').insert({
+      course_id:c.id,frequency,weekday:Number($('course-day').value),start_time:$('course-time').value||null,
+      anchor_date:frequency==='biweekly'?first:null,effective_from:first
+    });
+    if(se){toast(se.message);return;}
+    $('course-name').value=''; toast('課程已建立並同步'); await loadData();
+  });
+
+  $('save-renew').addEventListener('click',async()=>{
+    const cid=$('renew-course').value, start=$('renew-start').value||null;
+    if(!cid){toast('請選課程');return;}
+    if(!start){toast('請填開始日期');return;}
+    const type=$('renew-type').value, units=Number($('renew-units').value)||null;
+    if((type==='lessons'||type==='months')&&!units){toast('請填堂數／月數');return;}
+    const ps=packagesFor(cid).filter(p=>p.package_no>0);
+    const nextNo=(ps.length?Math.max(...ps.map(p=>p.package_no)):0)+1;
+    let end=null;
+    if((type==='months'||type==='semester')&&units){
+      const sd=parseDate(start); end=ymd(new Date(sd.getFullYear(),sd.getMonth()+units,0,12));
+    }
+    const {error}=await sb.from('packages').insert({
+      course_id:cid,package_no:nextNo,start_date:start,end_date:end,payment_date:$('renew-paid').value||null,
+      package_type:type,units,tuition:Number($('renew-amount').value)||0,materials:Number($('renew-materials').value)||0,
+      payer:$('renew-payer').value||null
+    });
+    if(error){toast(error.message);return;}
+
+    const override=$('renew-frequency').value;
+    const ss=schedulesFor(cid).sort((a,b)=>(a.created_at||'').localeCompare(b.created_at||''));
+    const latest=ss[ss.length-1];
+    if(latest){
+      if(override!=='inherit'){
+        if(latest.effective_from){
+          await sb.from('course_schedules').update({effective_to:ymd(addDays(parseDate(start),-1))}).eq('id',latest.id);
+          await sb.from('course_schedules').insert({
+            course_id:cid,frequency:override,weekday:latest.weekday,start_time:latest.start_time,duration_minutes:latest.duration_minutes,
+            anchor_date:override==='biweekly'?start:null,effective_from:start
+          });
+        }else{
+          await sb.from('course_schedules').update({
+            frequency:override,anchor_date:override==='biweekly'?start:null,effective_from:start
+          }).eq('id',latest.id);
+        }
+      }else if(!latest.effective_from){
+        await sb.from('course_schedules').update({
+          effective_from:start,anchor_date:latest.frequency==='biweekly'?(latest.anchor_date||start):latest.anchor_date
+        }).eq('id',latest.id);
+      }
+    }
+    toast('Package 已儲存並同步'); await loadData();
+  });
+
+  $('save-exception').addEventListener('click',async()=>{
+    const cid=$('exception-course').value,date=$('exception-date').value;
+    if(!cid||!date){toast('請選課程與日期');return;}
+    const {error}=await sb.from('session_events').upsert({
+      course_id:cid,session_date:date,status:$('exception-status').value,note:$('exception-note').value||null
+    },{onConflict:'course_id,session_date'});
+    if(error){toast(error.message);return;}
+    toast('異動已同步'); await loadData();
+  });
+
+  $('year-prev').addEventListener('click',()=>{state.year--;renderMonths();renderStats();});
+  $('year-next').addEventListener('click',()=>{state.year++;renderMonths();renderStats();});
+
+  sb.auth.onAuthStateChange(async(event,session)=>{
+    if(session && (!state.session || state.session.user.id!==session.user.id)){
+      state.session=session; try{await resolveMembership();}catch(e){console.error(e);}
+    }
+    if(!session && event==='SIGNED_OUT') showAuth('login');
+  });
+
+  bootstrap();
+})();
+</script>
+</body></html>
