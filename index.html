@@ -690,6 +690,14 @@ body.cloud-loading .app{visibility:hidden}
   const monthNames = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
   const dayZh = ['日','一','二','三','四','五','六'];
   const dayEn = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  const isEnglish = () => $('lang-en')?.checked === true;
+  const payerEn = (v) => v==='媽媽' ? 'Mom' : v==='爸爸' ? 'Dad' : (v || 'TBD');
+  const payerZh = (v) => v || '待補';
+  const courseDisplayName = (c) => {
+    const prefixZh = c.source==='kindergarten' ? '（幼兒園）' : '';
+    const prefixEn = c.source==='kindergarten' ? '(Kindergarten) ' : '';
+    return isEnglish() ? `${prefixEn}${c.name_en||c.name_zh}` : `${prefixZh}${c.name_zh}`;
+  };
   const emojiMap = {'桌球':'🏓','游泳':'🏊','足球':'⚽','樂高':'🧱','科學':'🔬','舞蹈':'💃','美術':'🎨','鋼琴':'🎹'};
 
   function toast(t){
@@ -714,7 +722,7 @@ body.cloud-loading .app{visibility:hidden}
   function childDisplay(c){ return c ? (c.name_en + (c.name_zh && c.name_zh!==c.name_en ? ` ${c.name_zh}`:'')) : ''; }
   function courseLabel(c){
     const child=childById(c.child_id);
-    return `${child?.name_en||''} · ${c.source==='kindergarten'?'（幼兒園）':''}${c.name_zh}`;
+    return `${child?.name_en||''} · ${courseDisplayName(c)}`;
   }
   function courseTitle(c){
     const prefix = c.source==='kindergarten' ? '（幼兒園）' : '';
@@ -920,7 +928,7 @@ body.cloud-loading .app{visibility:hidden}
     const rows=ps.length?ps.map(p=>{
       const total=Number(p.tuition||0)+Number(p.materials||0);
       const materials=Number(p.materials||0)>0?` · <span class="zh">含教材 ${shortMoney(p.materials)}</span><span class="en">materials ${shortMoney(p.materials)}</span>`:'';
-      const payer=p.payer?` · <span class="zh">付款：${p.payer}</span><span class="en">Paid by ${p.payer}</span>`:'';
+      const payer=p.payer?` · <span class="zh">付款：${payerZh(p.payer)}</span><span class="en">Paid by ${payerEn(p.payer)}</span>`:'';
       return `<div class="row"><div><b>${p.package_no===0?packageTypeText(p):`Package ${p.package_no}`}</b><div class="muted">${packagePeriod(p)} · ${packageTypeText(p)}${materials}${payer}</div></div><div class="amt">${shortMoney(total)}</div></div>`;
     }).join(''):`<div class="cloud-empty"><span class="zh">Package 待補</span><span class="en">Package details TBD</span></div>`;
     return `<div class="card"><h3>${emojiMap[c.name_zh]||'🎯'} <span class="zh">${prefix}${c.name_zh}</span><span class="en">${c.source==='kindergarten'?'(Kindergarten) ':''}${c.name_en||c.name_zh}</span></h3>
@@ -965,9 +973,18 @@ body.cloud-loading .app{visibility:hidden}
     $('managed-course-list').innerHTML=state.courses.filter(c=>c.active!==false).map(c=>{
       const p=packagesFor(c.id), ss=schedulesFor(c.id);
       const latest=ss.sort((a,b)=>(a.created_at||'').localeCompare(b.created_at||''))[ss.length-1];
-      let schedule=latest ? `${latest.frequency==='biweekly'?'隔週':'每週'}週${dayZh[latest.weekday]}${latest.start_time?' '+latest.start_time.slice(0,5):''}` : '排課待補';
-      if(latest && !latest.effective_from) schedule+=' · 開始日待補';
-      return `<div class="manage-course-row"><div><b>${courseLabel(c)}</b><small>${schedule}</small></div><small>${p.length?`${p.length} Package`:'Package 待補'}</small></div>`;
+      let schedule;
+      if(latest){
+        const t=latest.start_time?' '+latest.start_time.slice(0,5):'';
+        schedule = isEnglish()
+          ? `${latest.frequency==='biweekly'?'Every other':'Every'} ${dayEn[latest.weekday]}${t}`
+          : `${latest.frequency==='biweekly'?'隔週':'每週'}週${dayZh[latest.weekday]}${t}`;
+        if(!latest.effective_from) schedule += isEnglish() ? ' · start date TBD' : ' · 開始日待補';
+      }else{
+        schedule = isEnglish() ? 'Schedule TBD' : '排課待補';
+      }
+      const pkgText = p.length ? `${p.length} Package` : (isEnglish() ? 'Package TBD' : 'Package 待補');
+      return `<div class="manage-course-row"><div><b>${courseLabel(c)}</b><small>${schedule}</small></div><small>${pkgText}</small></div>`;
     }).join('');
 
     if(state.role==='owner'){
@@ -977,8 +994,30 @@ body.cloud-loading .app{visibility:hidden}
     }
   }
 
+  function applyControlLanguage(){
+    const en=isEnglish();
+    const setOpts=(id,map)=>{
+      const el=$(id); if(!el) return;
+      [...el.options].forEach(o=>{ if(map[o.value]) o.textContent=en?map[o.value][1]:map[o.value][0]; });
+    };
+    setOpts('course-source',{external:['非幼兒園','External'],kindergarten:['幼兒園','Kindergarten']});
+    setOpts('course-day',{'1':['週一','Mon'],'2':['週二','Tue'],'3':['週三','Wed'],'4':['週四','Thu'],'5':['週五','Fri'],'6':['週六','Sat'],'0':['週日','Sun']});
+    setOpts('course-frequency',{weekly:['每週','Weekly'],biweekly:['每兩週（隔週）','Every 2 weeks']});
+    setOpts('course-payer',{'':['待補','TBD'],'媽媽':['媽媽','Mom'],'爸爸':['爸爸','Dad']});
+    setOpts('renew-payer',{'媽媽':['媽媽','Mom'],'爸爸':['爸爸','Dad'],'':['待補','TBD']});
+    setOpts('renew-frequency',{inherit:['沿用課程設定','Same as class'],weekly:['每週','Weekly'],biweekly:['每兩週（隔週）','Every 2 weeks']});
+    setOpts('renew-type',{lessons:['堂數','Lessons'],months:['月份','Months'],semester:['學期','Semester']});
+    setOpts('exception-status',{leave:['請假','Leave'],cancelled:['停課','Cancelled'],makeup:['補課','Make-up'],attended:['正常上課','Attended']});
+    const ph=(id,zh,enText)=>{ const el=$(id); if(el) el.placeholder=en?enText:zh; };
+    ph('course-name','例如：足球 / Football','e.g. Football');
+    ph('course-location','可稍後補','Can add later');
+    ph('course-notes','Package 不知道也可以先建立','You can create the class before package details are known');
+  }
+
   function renderAll(){
+    applyControlLanguage();
     renderMonths(); renderPackages(); renderStats(); renderManage();
+    applyControlLanguage();
   }
 
   async function loadData(){
@@ -1014,18 +1053,18 @@ body.cloud-loading .app{visibility:hidden}
 
   $('send-login-link').addEventListener('click',async()=>{
     const email=$('login-email').value.trim();
-    if(!email){ $('login-status').textContent='請輸入 Email'; return; }
+    if(!email){ $('login-status').textContent=isEnglish()?'Enter your email':'請輸入 Email'; return; }
     if(location.protocol==='file:'){ $('login-status').textContent='登入需要使用正式上線網址；目前這個本機預覽只能看版面。'; return; }
-    $('login-status').textContent='寄送中…';
+    $('login-status').textContent=isEnglish()?'Sending…':'寄送中…';
     const redirectTo=location.origin+location.pathname;
     const {error}=await sb.auth.signInWithOtp({email,options:{emailRedirectTo:redirectTo,shouldCreateUser:true}});
-    $('login-status').textContent=error?error.message:'登入連結已寄出，請到信箱點開。';
+    $('login-status').textContent=error?error.message:(isEnglish()?'Sign-in link sent. Check your email.':'登入連結已寄出，請到信箱點開。');
   });
 
   $('claim-family').addEventListener('click',async()=>{
     const code=$('setup-code').value.trim();
-    if(!code){ $('claim-status').textContent='請輸入家庭啟用碼'; return; }
-    $('claim-status').textContent='啟用中…';
+    if(!code){ $('claim-status').textContent=isEnglish()?'Enter the family activation code':'請輸入家庭啟用碼'; return; }
+    $('claim-status').textContent=isEnglish()?'Activating…':'啟用中…';
     const {error}=await sb.rpc('claim_initial_owner',{setup_code:code});
     if(error){ $('claim-status').textContent=error.message; return; }
     await resolveMembership();
@@ -1124,6 +1163,9 @@ body.cloud-loading .app{visibility:hidden}
     }
     if(!session && event==='SIGNED_OUT') showAuth('login');
   });
+
+  $('lang-zh').addEventListener('change',()=>{ if($('lang-zh').checked) renderAll(); });
+  $('lang-en').addEventListener('change',()=>{ if($('lang-en').checked) renderAll(); });
 
   bootstrap();
 })();
