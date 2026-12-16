@@ -461,6 +461,8 @@ body.cloud-loading .app{visibility:hidden}
   box-sizing:border-box;
 }
 .cloud-auth.hidden{display:none}
+.cloud-auth .zh{display:none!important}
+.cloud-auth .en{display:inline!important}
 .auth-card{
   width:min(430px,100%);background:#fff;border-radius:28px;padding:26px;
   box-shadow:0 18px 60px #2c271d18;box-sizing:border-box;
@@ -1053,18 +1055,18 @@ body.cloud-loading .app{visibility:hidden}
 
   $('send-login-link').addEventListener('click',async()=>{
     const email=$('login-email').value.trim();
-    if(!email){ $('login-status').textContent=isEnglish()?'Enter your email':'請輸入 Email'; return; }
-    if(location.protocol==='file:'){ $('login-status').textContent='登入需要使用正式上線網址；目前這個本機預覽只能看版面。'; return; }
-    $('login-status').textContent=isEnglish()?'Sending…':'寄送中…';
+    if(!email){ $('login-status').textContent='Enter your email'; return; }
+    if(location.protocol==='file:'){ $('login-status').textContent='Sign-in requires the live website URL. Local preview is for layout only.'; return; }
+    $('login-status').textContent='Sending…';
     const redirectTo=location.origin+location.pathname;
     const {error}=await sb.auth.signInWithOtp({email,options:{emailRedirectTo:redirectTo,shouldCreateUser:true}});
-    $('login-status').textContent=error?error.message:(isEnglish()?'Sign-in link sent. Check your email.':'登入連結已寄出，請到信箱點開。');
+    $('login-status').textContent=error?error.message:'Sign-in link sent. Check your email.';
   });
 
   $('claim-family').addEventListener('click',async()=>{
     const code=$('setup-code').value.trim();
-    if(!code){ $('claim-status').textContent=isEnglish()?'Enter the family activation code':'請輸入家庭啟用碼'; return; }
-    $('claim-status').textContent=isEnglish()?'Activating…':'啟用中…';
+    if(!code){ $('claim-status').textContent='Enter the family activation code'; return; }
+    $('claim-status').textContent='Activating…';
     const {error}=await sb.rpc('claim_initial_owner',{setup_code:code});
     if(error){ $('claim-status').textContent=error.message; return; }
     await resolveMembership();
