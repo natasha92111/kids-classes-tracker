@@ -1201,7 +1201,13 @@ body.guest-mode #save-course,body.guest-mode #save-renew,body.guest-mode #save-e
     if(location.protocol==='file:'){ $('login-status').textContent='Sign-in requires the live website URL. Local preview is for layout only.'; return; }
     $('login-status').textContent=isEnglish()?'Sending code…':'驗證碼寄送中…';
     const {error}=await sb.auth.signInWithOtp({email,options:{shouldCreateUser:true}});
-    if(error){ $('login-status').textContent=error.message; return; }
+    if(error){
+      const rateLimited = error.message?.toLowerCase().includes('rate limit');
+      $('login-status').textContent = rateLimited
+        ? (isEnglish()?'Email sending limit reached. Please try again later.':'目前寄信次數已達上限，請稍後再試。不是帳號或密碼錯誤。')
+        : error.message;
+      return;
+    }
     sessionStorage.setItem('kidsPendingEmail',email);
     $('otp-box').style.display='block';
     $('login-otp').value='';
