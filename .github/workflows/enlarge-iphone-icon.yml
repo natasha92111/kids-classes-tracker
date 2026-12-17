@@ -1,0 +1,39 @@
+name: Enlarge iPhone icon
+
+on:
+  push:
+    paths:
+      - '.github/workflows/enlarge-iphone-icon.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  enlarge:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - run: pip install pillow
+      - name: Enlarge existing working icon
+        run: |
+          python - <<'PY'
+          from PIL import Image
+          src = Image.open('apple-touch-icon-final.png').convert('RGB')
+          w,h = src.size
+          # Crop ~15% from each dimension overall, then resize back to 180x180.
+          margin = round(w * 0.075)
+          crop = src.crop((margin, margin, w-margin, h-margin))
+          crop.resize((180,180), Image.Resampling.LANCZOS).save(
+              'apple-touch-icon-v6.png','PNG',optimize=True
+          )
+          PY
+      - name: Commit enlarged icon
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add apple-touch-icon-v6.png
+          git commit -m "Enlarge iPhone home screen icon"
+          git push
