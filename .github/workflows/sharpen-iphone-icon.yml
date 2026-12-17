@@ -1,0 +1,39 @@
+name: Sharpen iPhone icon
+
+on:
+  push:
+    paths:
+      - '.github/workflows/sharpen-iphone-icon.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  sharpen:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - run: pip install pillow
+      - name: Create sharper enlarged icon
+        run: |
+          python - <<'PY'
+          from PIL import Image, ImageFilter
+          src = Image.open('apple-touch-icon-final.png').convert('RGB')
+          w,h = src.size
+          # Smaller zoom than v6 to preserve clarity.
+          margin = round(w * 0.05)
+          crop = src.crop((margin, margin, w-margin, h-margin))
+          out = crop.resize((180,180), Image.Resampling.LANCZOS)
+          out = out.filter(ImageFilter.UnsharpMask(radius=0.55, percent=190, threshold=1))
+          out.save('apple-touch-icon-v8.png','PNG',compress_level=6)
+          PY
+      - name: Commit sharpened icon
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add apple-touch-icon-v8.png
+          git commit -m "Create sharper iPhone home screen icon"
+          git push
