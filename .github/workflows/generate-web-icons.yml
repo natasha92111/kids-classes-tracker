@@ -1,0 +1,59 @@
+name: Generate web app icons
+
+on:
+  push:
+    paths:
+      - '.github/workflows/generate-web-icons.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+      - run: pip install pillow
+      - name: Generate RGB PNG icons
+        run: |
+          python - <<'PY'
+          from PIL import Image
+          import json
+
+          src = Image.open('kids-classes-icon.png').convert('RGB')
+          for size, path in [
+              (180, 'apple-touch-icon.png'),
+              (192, 'icon-192.png'),
+              (512, 'icon-512.png'),
+          ]:
+              src.resize((size, size), Image.Resampling.LANCZOS).save(
+                  path, 'PNG', optimize=True
+              )
+
+          manifest = {
+              "name": "Kids Classes Tracker",
+              "short_name": "Kids Classes",
+              "start_url": "/kids-classes-tracker/",
+              "scope": "/kids-classes-tracker/",
+              "display": "standalone",
+              "background_color": "#F6F4EF",
+              "theme_color": "#F6F4EF",
+              "icons": [
+                  {"src": "/kids-classes-tracker/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+                  {"src": "/kids-classes-tracker/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"}
+              ]
+          }
+          with open('manifest.webmanifest','w',encoding='utf-8') as f:
+              json.dump(manifest,f,ensure_ascii=False,indent=2)
+          PY
+      - name: Commit generated icons
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add apple-touch-icon.png icon-192.png icon-512.png manifest.webmanifest
+          git diff --cached --quiet && exit 0
+          git commit -m "Generate RGB web app icons"
+          git push
