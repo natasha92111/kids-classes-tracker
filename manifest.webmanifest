@@ -1,0 +1,17 @@
+{
+  "name": "Kids Classes Tracker",
+  "short_name": "Kids Classes",
+  "start_url": "/kids-classes-tracker/",
+  "scope": "/kids-classes-tracker/",
+  "display": "standalone",
+  "background_color": "#F6F4EF",
+  "theme_color": "#F6F4EF",
+  "icons": [
+    {
+      "src": "/kids-classes-tracker/kids-classes-icon.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
