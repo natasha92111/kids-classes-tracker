@@ -20,9 +20,10 @@ jobs:
       - name: Generate RGB PNG icons
         run: |
           python - <<'PY'
-          from PIL import Image
+          from PIL import Image, ImageFile
           import json
 
+          ImageFile.LOAD_TRUNCATED_IMAGES = True
           src = Image.open('kids-classes-icon.png').convert('RGB')
           for size, path in [
               (180, 'apple-touch-icon.png'),
