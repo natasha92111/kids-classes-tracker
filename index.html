@@ -661,9 +661,13 @@ body.guest-mode #save-course,body.guest-mode #save-renew,body.guest-mode #save-e
 <div class="auth-card" id="login-card">
 <div class="auth-lang"><div class="lang"><label class="zhbtn" for="lang-zh">中文</label><label class="enbtn" for="lang-en">EN</label></div></div>
 <h1><span class="zh">家庭才藝課</span><span class="en">Family Classes</span></h1>
-<p><span class="zh">第一次用 Email 驗證一次，之後這台手機會保留登入狀態。</span><span class="en">Verify your email once. This device will keep you signed in afterwards.</span></p>
+<p><span class="zh">輸入 Email 取得 6 位數驗證碼，直接在這裡完成登入。登入後這台裝置會保留登入狀態。</span><span class="en">Enter your email to receive a 6-digit code and sign in right here. This device will stay signed in afterwards.</span></p>
 <input autocomplete="email" id="login-email" placeholder="Email" type="email"/>
-<button class="primary-btn" id="send-login-link" type="button"><span class="zh">寄登入連結</span><span class="en">Send sign-in link</span></button>
+<button class="primary-btn" id="send-login-link" type="button"><span class="zh">寄驗證碼</span><span class="en">Send verification code</span></button>
+<div id="otp-box" style="display:none;margin-top:12px">
+<input autocomplete="one-time-code" id="login-otp" inputmode="numeric" maxlength="6" pattern="[0-9]*" placeholder="6-digit code" type="text"/>
+<button class="primary-btn" id="verify-login-otp" type="button" style="margin-top:10px"><span class="zh">驗證並登入</span><span class="en">Verify & sign in</span></button>
+</div>
 <div class="auth-status" id="login-status"></div>
 <div class="auth-divider"><span class="zh">或</span><span class="en">OR</span></div>
 <p class="guest-note"><span class="zh">訪客模式 · 僅供瀏覽，不需要 Email。</span><span class="en">Guest access · View only, no email required.</span></p>
@@ -1183,6 +1187,11 @@ body.guest-mode #save-course,body.guest-mode #save-renew,body.guest-mode #save-e
       if(ok) return;
       sessionStorage.removeItem('kidsGuestCode');
     }
+    const pendingEmail=sessionStorage.getItem('kidsPendingEmail');
+    if(pendingEmail){
+      $('login-email').value=pendingEmail;
+      $('otp-box').style.display='block';
+    }
     showAuth('login');
   }
 
@@ -1190,10 +1199,33 @@ body.guest-mode #save-course,body.guest-mode #save-renew,body.guest-mode #save-e
     const email=$('login-email').value.trim();
     if(!email){ $('login-status').textContent=isEnglish()?'Enter your email':'請輸入 Email'; return; }
     if(location.protocol==='file:'){ $('login-status').textContent='Sign-in requires the live website URL. Local preview is for layout only.'; return; }
-    $('login-status').textContent=isEnglish()?'Sending…':'寄送中…';
-    const redirectTo=location.origin+location.pathname;
-    const {error}=await sb.auth.signInWithOtp({email,options:{emailRedirectTo:redirectTo,shouldCreateUser:true}});
-    $('login-status').textContent=error?error.message:(isEnglish()?'Sign-in link sent. Check your email.':'登入連結已寄出，請到信箱點開。');
+    $('login-status').textContent=isEnglish()?'Sending code…':'驗證碼寄送中…';
+    const {error}=await sb.auth.signInWithOtp({email,options:{shouldCreateUser:true}});
+    if(error){ $('login-status').textContent=error.message; return; }
+    sessionStorage.setItem('kidsPendingEmail',email);
+    $('otp-box').style.display='block';
+    $('login-otp').value='';
+    $('login-otp').focus();
+    $('login-status').textContent=isEnglish()?'Verification code sent. Check your email and enter the 6-digit code here.':'驗證碼已寄出，請到信箱查看 6 位數驗證碼，再回到這裡輸入。';
+  });
+
+  $('verify-login-otp').addEventListener('click',async()=>{
+    const email=($('login-email').value.trim()||sessionStorage.getItem('kidsPendingEmail')||'').trim();
+    const token=$('login-otp').value.trim().replace(/\s+/g,'');
+    if(!email){ $('login-status').textContent=isEnglish()?'Enter your email':'請輸入 Email'; return; }
+    if(!/^\d{6}$/.test(token)){ $('login-status').textContent=isEnglish()?'Enter the 6-digit verification code':'請輸入 6 位數驗證碼'; return; }
+    $('login-status').textContent=isEnglish()?'Verifying…':'驗證中…';
+    const {data,error}=await sb.auth.verifyOtp({email,token,type:'email'});
+    if(error){ $('login-status').textContent=error.message; return; }
+    sessionStorage.removeItem('kidsPendingEmail');
+    state.session=data.session;
+    try{
+      await resolveMembership();
+      $('login-status').textContent='';
+    }catch(e){
+      console.error(e);
+      $('login-status').textContent=e.message||String(e);
+    }
   });
 
   $('guest-enter').addEventListener('click',async()=>{
